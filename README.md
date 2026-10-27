@@ -3,11 +3,12 @@
 US county corn yields from MODIS NDVI, trained on 2008 to 2021 across 721
 counties in eight Corn Belt states and tested on 2022 to 2024, three seasons
 the models never saw. The project tests how much accuracy a random train-test
-split invents, and whether a model with a physical basis transfers to unseen
-places better than a flexible one.
+split invents, whether a model with a physical basis transfers to unseen
+places better than a flexible one, and whether 20 m Sentinel-2 imagery
+predicts better than 250 m MODIS on the same Iowa counties.
 
-Status: **core analysis and out-of-time test complete.** Remaining extensions
-are listed at the end.
+Status: **complete**, including the out-of-time test and the Sentinel-2
+comparison. Possible further work is listed at the end.
 
 ---
 
@@ -60,6 +61,11 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     shift larger than about 0.018 would have shown. Forest NDVI also rose over
     2008 to 2021, almost as much as corn's did, so the greening of corn in
     the satellite record cannot be attributed to the crop.
+11. **Sentinel-2 at 20 m did not predict Iowa county yields better than MODIS
+    at 250 m.** With same-season data in training, MODIS was better by 1.3 to
+    1.7 bushels. With seasons held out, the two were within 0.7 bushels in
+    2017 to 2023. The one exception was 2024, a record crop above every
+    training year, which MODIS underestimated by 40 and Sentinel-2 by 17.
 
 Each is set out with its evidence below.
 
@@ -104,10 +110,12 @@ The in-season test below asks what is known earlier.
 | USDA Cropland Data Layer, via Source Cooperative | Annual corn mask, 30 m | 2022 to 2024 |
 | MODIS MOD13Q1 (Terra) | NDVI, 250 m, 16-day composites | 2008 to 2024 |
 | NASA POWER | Daily shortwave radiation, temperature, rainfall | 2008 to 2024 |
+| Sentinel-2 Level-2A, via the Planetary Computer | Red, near infrared and scene classification at 20 m, Iowa | 2017 to 2024 |
 | US Census cartographic boundaries | Counties | 2023 |
 
 2008 to 2021 is the training and cross-validation period. 2022 to 2024 is held
-back entirely, for the out-of-time test.
+back entirely, for the out-of-time test. The Sentinel-2 comparison is its own
+experiment, on Iowa alone, 2017 to 2024.
 
 Nothing in `data/` is committed. Every source is public and the scripts in
 `src/` rebuild it.
@@ -164,7 +172,7 @@ across these states fell from 143 bushels per acre in 2011 to 111.
 At county scale the extra resolution is averaged away over millions of pixels,
 and MOD13Q1 arrives composited and cloud-screened where Sentinel-2 needs its own
 cloud masking and gap filling. Whether finer imagery helps anyway is a fair
-question, and it is the first planned extension.
+question, and it is tested directly on Iowa under "Sentinel-2 against MODIS".
 
 ---
 
@@ -571,6 +579,82 @@ clearly so. On the future it was 3.8 [0.6, 6.9] better with every county and
 season held up beyond the record better than the single peak did. It still
 trails gradient boosting by 3.5 to 5.8.
 
+### Sentinel-2 against MODIS
+
+> Holding everything else constant, does a Sentinel-2 feature set predict county
+> corn yield better than a MODIS one?
+
+The case for yes is that small pixels are mostly pure. In Story County, 43% of
+20 m Sentinel-2 pixels are at least 90% corn; almost no 250 m MODIS pixel is.
+The case for no is that a county average removes most of what the finer grid
+resolves, and cloud-limited revisits give a noisier time series than MODIS
+composites.
+
+**Design.** All 99 Iowa counties, 2017 to 2024. Sentinel-2 Level-2A red and near
+infrared were read at 20 m from their overviews, with the scene classification
+layer for clouds. Each 20 m pixel was weighted by its corn fraction from the
+same 30 m corn map, on the same 16-day windows as MOD13Q1. In each window the
+clearest date was used, falling back to the next date when less than 30% of the
+county's corn was clear. Both sensors then went through the same feature
+function, so each model saw 24 features with identical names and meanings, on
+the same 687 county-years and the same folds. A county-year was kept only if
+Sentinel-2 had at least 8 usable windows: this dropped 22 of 95 in 2017, when
+only Sentinel-2A was flying for part of the season, 3 in 2019 and none
+otherwise. The extraction took about four and a half days at 20 m. A measured transfer rate
+of about 0.8 million pixels a second, whatever way the files were read, made
+10 m impractical.
+
+**The two sensors agree, except at the peak.** Across county-years the two NDVI
+curves correlate at 0.67 to 0.85 in spring and autumn, about 0.55 either side of
+the peak, and only 0.19 in mid July, when both are near saturation and the real
+differences between counties are smallest. Sentinel-2 reads about 0.07 lower on average because it is one
+day, where MOD13Q1 keeps the greenest pixel of sixteen. During drydown the gap
+grows with how late in the window the date falls: in mid to late September it
+is 0.03 for dates in the first five days and 0.14 for dates in the last six.
+
+**Results**, gradient boosting, root mean squared error:
+
+| Scheme | MODIS | Sentinel-2 | Sentinel-2 minus MODIS |
+|---|---|---|---|
+| Random folds | 10.2 | 11.4 | +1.3 [0.4, 2.0] |
+| District held out | 11.7 | 13.3 | +1.7 [0.2, 3.0] |
+| Year held out | 21.6 | 18.5 | -3.1 [-9.3, 2.0] |
+| Year and district held out | 21.5 | 18.9 | -2.6 [-8.5, 1.9] |
+
+Intervals resample the eight seasons, paired between the sensors. Ridge
+regression gave the same pattern: Sentinel-2 worse by 1.3 to 1.8 when seasons
+were shared, and within 0.8 when they were held out. A one-feature line on
+peak NDVI was clearly worse with Sentinel-2 under every scheme (by 2.0 to 2.4),
+since one day's peak is noisier than the best of sixteen.
+
+**One season decides the held-out comparison:**
+
+![Error by held-out season, MODIS against Sentinel-2](figures/s2_by_year.png)
+
+2024 was a record Iowa crop, 211 bushels per acre in these counties against a
+highest training year of 200.5. Trained on the other seven years, the MODIS
+model underestimated it by 40 and the Sentinel-2 model by 17. Without 2024, the
+held-out comparison is even: +0.2 [-1.9, 2.4] with the year held out and +0.7
+[-1.0, 2.3] with the year and district held out. Why Sentinel-2 caught more of
+2024 is not established. MODIS peak NDVI over Iowa was lower in 2024 than in
+2023 (0.880 against 0.890) while yield was 11 bushels higher. One record season
+is not enough to say Sentinel-2 is better at extremes.
+
+**The mechanism test leans the predicted way, without settling it.** If pixel
+purity is what helps, Sentinel-2 should do relatively better where corn is
+scarce and MODIS pixels are most mixed. Excluding 2024, with the year and
+district held out, Sentinel-2 minus MODIS was -0.3 in the third of counties
+with least corn, +0.9 in the middle third and +1.7 in the third with most. That
+is the ordering the hypothesis predicts, but every interval spans zero.
+
+**What this answers.** At county scale, with a 30 m corn map, 20 m pixels did
+not buy better yield prediction than 250 m MODIS composites in seven of eight
+seasons. The pixel purity advantage is real but small once averaged over a
+county, and MODIS's 16-day compositing gives it a cleaner time series than one
+clear day per window. The comparison does not cover 10 m imagery, a 10 m corn
+map, or a compositing method that takes the best of several Sentinel-2 dates,
+any of which could change it.
+
 ---
 
 ## Corrections made along the way
@@ -600,6 +684,18 @@ Kept here because each one changed a number.
   bounding box with no margin. Measured when the second source was checked, it
   affects at most 0.031% of a county's corn weight, and is described under
   "Two sources for the corn map".
+- **A mislabelled Sentinel-2 batch.** From processing baseline 04.00 (2022),
+  Sentinel-2 reflectance carries an offset of 1000, which the extraction
+  removed whenever a scene was labelled 04.00 or later. Two county-windows came
+  out with NDVI above 1. All seven 2021 scenes labelled 04.00 came from one
+  reprocessing batch (12 May 2022), and their data carried no offset: red values
+  had a median of 658 where real offset data would sit above 1000. The offset is
+  now decided from the data, and the four affected county-windows were
+  recomputed. Davis County's 1.04 became 0.42, consistent with a late-September
+  date during drydown.
+- **Duplicate Sentinel-2 scenes.** The catalogue lists most 2022 and 2023 scenes
+  twice, under two processing baselines (2,197 and 2,633 extra). One per tile and
+  sensing time is kept, the newest baseline.
 
 ---
 
@@ -621,29 +717,20 @@ Kept here because each one changed a number.
 
 ## Planned extensions
 
-### Does 10 metre imagery predict yield any better?
+### Sentinel-2 at 10 m, with the 10 m corn map
 
-2017 to 2021 is covered by both MODIS and Sentinel-2:
+USDA moved the Cropland Data Layer to 10 m from 2024, and Source Cooperative
+hosts it. Reading Sentinel-2 at its native 10 m for 2024 with the 10 m mask would
+test the one part of the purity argument the 20 m comparison could not: sharper
+crop boundaries. On the measured connection it would take about four times as
+long as 20 m for the same counties, so a subset of counties is the realistic
+version.
 
-> Holding everything else constant, does a Sentinel-2 feature set predict county
-> corn yield better than a MODIS one?
+### Sentinel-2 composited like MODIS
 
-The case for yes is that 10 metre pixels resolve fields, so fewer mixed pixels
-dilute the signal. The case for no is that county averaging removes what the
-finer grid resolved, and cloud-limited revisits give a worse time series than
-MODIS composites.
-
-**Iowa only, 99 counties.** Sentinel-2 needs cloud masking from its scene
-classification layer and compositing onto a regular interval before it is
-comparable, which across eight states is a very large job. Iowa has the cleanest
-corn signal, and MODIS is rescored on exactly the same subset.
-
-**The crop mask is 30 m until 2023.** In 2017 to 2021 any Sentinel-2 advantage
-comes from the vegetation signal, not from sharper crop boundaries. USDA moved
-the Cropland Data Layer to 10 m from 2024, built partly from Sentinel-2, so
-repeating the comparison on 2024 and 2025 tests the sharper-mask argument
-directly. Two seasons is too few to train on, so those years are used for
-evaluation only.
+Taking the greenest of several clear dates in each window, rather than the
+single clearest, would remove most of the compositing difference between the
+two sensors and leave pixel size as the main thing compared.
 
 ### A drift test with an independent sensor
 
@@ -717,10 +804,23 @@ For the out-of-time test, after the above:
 | `python src/15_out_of_time.py` | Train on 2008 to 2021, predict 2022 to 2024 | seconds |
 | `python src/16_drift_check.py` | Forest NDVI 2008 to 2024, testing Terra's drift | about 2.5 hours |
 
+For the Sentinel-2 comparison:
+
+| Command | Does | Runtime |
+|---|---|---|
+| `python src/17a_probe_s2.py` | Scene counts, processing baselines, one timed county read (optional) | minutes |
+| `python src/17b_probe_s2_cost.py` | Duplicates, dates per window, read speed (optional) | about 10 minutes |
+| `python src/17c_export_corn30.py` (cdl environment) | Iowa 30 m corn maps 2017 to 2024 as GeoTIFFs | about 30 minutes |
+| `python src/17_extract_s2.py` | Sentinel-2 NDVI at 20 m, every Iowa county and window, 2017 to 2024 | about 4.5 days |
+| `python src/17d_probe_outlier.py`, `python src/17e_repair_offset.py` | Diagnose and repair the mislabelled 2021 batch (only for output made before the fix) | minutes |
+| `python src/18_compare_s2.py` | Sentinel-2 against MODIS on identical rows, features and folds | about 2 minutes |
+
+17 saves after every county and resumes where it stopped.
+
 The cdl environment is created with `conda env create -f environment-cdl.yml`.
 
-`12_figures.py` draws the tuning and out-of-time figures once `13_tuning.py`
-and `15_out_of_time.py` have run.
+`12_figures.py` draws the tuning, out-of-time and Sentinel-2 figures once the
+scripts they depend on have run.
 
 Scripts 05 and 06 save as they go and skip finished years when rerun. Every
 script prints progress and writes a log to `logs/`.

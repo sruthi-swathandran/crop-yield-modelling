@@ -99,7 +99,7 @@ COVER_ALONE = 0.97
 GOOD_SCL = (4, 5)
 
 
-def with_retries(fn, *args, tries=4, label=""):
+def with_retries(fn, *args, tries=5, label=""):
     for attempt in range(1, tries + 1):
         try:
             return fn(*args)
@@ -108,7 +108,13 @@ def with_retries(fn, *args, tries=4, label=""):
                 raise
             print(f"      {label} read failed ({type(e).__name__}), retry "
                   f"{attempt}/{tries - 1}", flush=True)
-            time.sleep(5 * attempt)
+            time.sleep(10 * attempt)
+
+
+# Scenes that could not be read even after retries. A truncated block
+# that came back short four times in a row stopped the first run in
+# 2024; one unreadable file should cost one scene, not the run.
+SKIPPED = []
 
 
 def dedupe(items):
@@ -187,9 +193,11 @@ def county_on_date(scenes, geom, corn30, corn_total):
         try:
             b = read_scene(s.item, geom)
         except Exception as e:                       # noqa: BLE001
-            if type(e).__name__ == "NoDataInBounds":
-                continue
-            raise
+            if type(e).__name__ != "NoDataInBounds":
+                SKIPPED.append(s.item.id)
+                print(f"      skipping {s.item.id}: unreadable after retries "
+                      f"({type(e).__name__}); the next date is tried instead", flush=True)
+            continue
         red = b["B04"]
         offset = detect_offset(red.values, s.baseline)
         r = (red.values.astype("float64") - offset) * 1e-4
@@ -271,6 +279,8 @@ def run_year(cat, ia, year):
     ok = df[df.clear_share >= MIN_CLEAR]
     print(f"  {year}: {len(df)} rows, {df.fips.nunique()} counties, "
           f"{100 * len(ok) / len(df):.0f}% of county-windows at least {MIN_CLEAR:.0%} clear")
+    if SKIPPED:
+        print(f"  scenes skipped as unreadable so far: {len(set(SKIPPED))}")
     story = ok[ok.fips == "19169"]
     if len(story):
         i = story.ndvi.idxmax()

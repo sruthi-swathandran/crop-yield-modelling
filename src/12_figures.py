@@ -267,6 +267,32 @@ def fig_drift(out):
     save(fig, out, "drift_forest.png")
 
 
+def fig_s2(out):
+    p = pd.read_parquet(DATA / "predictions_s2.parquet")
+    g = (p[(p.model == "gbm") & (p.scheme == "year")]
+         .assign(se=lambda d: (d.y_pred - d.y_true) ** 2))
+    r = (g.groupby(["year", "sensor"]).se.mean() ** 0.5).unstack("sensor")
+    worst = (r.modis - r.s2).abs().idxmax()
+    rest = g[g.year != worst].groupby("sensor").se.mean() ** 0.5
+
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    x = np.arange(len(r))
+    ax.bar(x - 0.2, r.modis, 0.4, color=C["gbm_detrended"], label="MODIS, 250 m")
+    ax.bar(x + 0.2, r.s2, 0.4, color="#009E73", label="Sentinel-2, 20 m")
+    ax.set_xticks(x, [str(y) for y in r.index])
+    ax.set_ylabel("RMSE, bu/acre")
+    ax.legend(frameon=False, loc="upper left")
+    ax.grid(axis="y", color="#eeeeee")
+    ax.set_title(f"Each Iowa season held out in turn: with {worst} held out, MODIS errs by "
+                 f"{r.loc[worst, 'modis']:.0f} and Sentinel-2 by {r.loc[worst, 's2']:.0f};\n"
+                 f"across the other seasons the two are within "
+                 f"{abs(rest.s2 - rest.modis):.1f} bushels")
+    ax.text(0, -0.17, "Gradient boosting, same county-years and features for both sensors. "
+            f"{worst} was a record Iowa yield, above every training year.",
+            transform=ax.transAxes, fontsize=8, color="#666666")
+    save(fig, out, "s2_by_year.png")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "figures")
@@ -284,6 +310,8 @@ def main() -> None:
         fig_future(args.out)
     if (RES / "drift_forest_by_year_stable_2008_2021.csv").exists():
         fig_drift(args.out)
+    if (DATA / "predictions_s2.parquet").exists():
+        fig_s2(args.out)
 
 
 if __name__ == "__main__":
