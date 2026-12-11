@@ -1,0 +1,25 @@
+scheme,cutoff,known_by,model,rmse
+year,6,late June,lue_so_far,91.2656297289077
+year,6,late June,lue_clim,34.599186978575
+year,6,late June,lue_scaled,67.2530863860475
+year,8,late July,lue_so_far,45.167388304440905
+year,8,late July,lue_clim,32.13669823495102
+year,8,late July,lue_scaled,40.68168174132526
+year,10,late August,lue_so_far,29.029299981951212
+year,10,late August,lue_clim,27.529119321540055
+year,10,late August,lue_scaled,28.176549277219156
+year,12,full LUE season,lue_so_far,25.456936159371285
+year,12,full LUE season,lue_clim,25.456936159371285
+year,12,full LUE season,lue_scaled,25.456936159371285
+both_state,6,late June,lue_so_far,95.10066954793719
+both_state,6,late June,lue_clim,38.86259355781739
+both_state,6,late June,lue_scaled,85.65367029587115
+both_state,8,late July,lue_so_far,45.590779094113486
+both_state,8,late July,lue_clim,31.637873313905025
+both_state,8,late July,lue_scaled,44.13413477533267
+both_state,10,late August,lue_so_far,29.289717076268623
+both_state,10,late August,lue_clim,26.414783503050334
+both_state,10,late August,lue_scaled,28.950633953975995
+both_state,12,full LUE season,lue_so_far,25.63307746878669
+both_state,12,full LUE season,lue_clim,25.63307746878669
+both_state,12,full LUE season,lue_scaled,25.63307746878669

@@ -61,6 +61,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COUNTIES = ROOT / "data" / "counties.gpkg"
 MASKDIR = ROOT / "data" / "masks"
 OUTDIR = ROOT / "data" / "ndvi"
+MASK_LAG = 0          # set by --mask-lag
 
 YEARS = range(2008, 2022)
 SEASON = ("04-01", "10-31")
@@ -92,10 +93,16 @@ def run_year(cat, counties, year):
     t0 = time.time()
     print(f"\n=== {year} ===", flush=True)
 
-    mask_path = MASKDIR / f"corn_{year}.npz"
+    # With --mask-lag 1 the season is weighted by the previous year's corn
+    # map, which is what a forecaster would actually have in July: USDA
+    # publishes each year's map the following February.
+    mask_year = year - MASK_LAG
+    mask_path = MASKDIR / f"corn_{mask_year}.npz"
     if not mask_path.exists():
-        print(f"  no masks for {year}, run 05 first")
+        print(f"  no masks for {mask_year}, run 05 first")
         return 0.0
+    if MASK_LAG:
+        print(f"  weighting {year} with the {mask_year} corn map")
     masks = np.load(mask_path)
     print(f"  masks loaded: {len(masks.files)} counties")
 
@@ -261,8 +268,16 @@ def main() -> None:
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--year", type=int, default=2020)
     ap.add_argument("--years", help="a range such as 2022-2024")
+    ap.add_argument("--mask-lag", type=int, default=0,
+                    help="weight each year with the corn map this many years earlier; "
+                         "output goes to data/ndvi_lag<N>")
     args = ap.parse_args()
-    tee_to("ndvi")
+    global MASK_LAG, OUTDIR
+    MASK_LAG = args.mask_lag
+    if MASK_LAG:
+        OUTDIR = ROOT / "data" / f"ndvi_lag{MASK_LAG}"
+    tee_to("ndvi" if not MASK_LAG else f"ndvi_lag{MASK_LAG}")
+    print(f"output: {OUTDIR}")
 
     # Fail in the first second, not after the first year. A run in the
     # wrong environment once extracted 34 minutes of 2022 and then could

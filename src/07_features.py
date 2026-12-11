@@ -137,14 +137,17 @@ def main() -> None:
     ap.add_argument("--years", default="2008-2021")
     ap.add_argument("--yields", type=Path, default=YIELDS)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--ndvi-dir", type=Path, default=NDVI_DIR,
+                    help="for example data/ndvi_lag1 for previous-year masks")
     args = ap.parse_args()
     y0, y1 = (int(x) for x in args.years.split("-"))
 
     tee_to("features")
-    files = sorted(f for f in NDVI_DIR.glob("ndvi_*.parquet")
+    ndvi_dir = args.ndvi_dir if args.ndvi_dir.is_absolute() else Path.cwd() / args.ndvi_dir
+    files = sorted(f for f in ndvi_dir.glob("ndvi_*.parquet")
                    if y0 <= int(f.stem.split("_")[1]) <= y1)
     if not files:
-        raise SystemExit(f"no NDVI files for {y0}-{y1} in {NDVI_DIR}; run 06 first")
+        raise SystemExit(f"no NDVI files for {y0}-{y1} in {ndvi_dir}; run 06 first")
     print(f"NDVI files: {len(files)}  ({files[0].name} .. {files[-1].name})")
 
     ndvi = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)

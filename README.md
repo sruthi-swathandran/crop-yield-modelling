@@ -34,8 +34,11 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
    few parameters rather than from its physics, and it is less accurate than
    gradient boosting under every scheme.
 5. **The light use efficiency model held up in the 2012 drought, against the
-   prediction made before it was run.** It matched gradient boosting there,
-   and a one-parameter model on peak NDVI alone did far worse.
+   prediction made before it was run, and the reason is NDVI saturation, not
+   physics.** It matched gradient boosting there, and a one-parameter model on
+   peak NDVI did far worse. A ladder of one-parameter models traces 21 of the
+   26 bushels gained to one step: the simple-ratio transform inside fAPAR,
+   which undoes NDVI's saturation over dense canopy. Sunlight added nothing.
 6. **Most of the skill is available by late July and nearly all of it by late
    August.** By late June there is almost none.
 7. **Removing the yield trend made no difference inside the record and a large
@@ -356,11 +359,29 @@ The useful contrast is with k × peak NDVI, a model with the same single
 parameter. It is 22 bushels worse in 2012, against about 3 worse across all
 years. 2012 had the most radiation of any season here (1,545 MJ/m² against a
 typical 1,400, under clear skies) and the lowest fAPAR (0.25 against about
-0.38). Absorbed light fell by a quarter. A model that integrates the canopy over
-the whole season registered that; a model that looks only at the peak did not.
-Whether it is the integration or the physics that matters would need a
-one-parameter model on the season's NDVI integral to separate, and that has not
-been run.
+0.38). Absorbed light fell by a quarter.
+
+**What made the difference.** A ladder of one-parameter models, each of the
+form yield = k × something and each adding one ingredient to the one below,
+separates the pieces. 2012, year and state held out:
+
+| Rung | 2012 RMSE | Step from the rung below |
+|---|---|---|
+| k × peak NDVI | 53.6 | |
+| k × NDVI summed over the season | 56.9 | +3.4 [1.3, 5.3] |
+| k × NDVI rescaled to remove the bare-soil baseline, summed | 51.8 | -5.2 [-6.8, -3.4] |
+| k × fAPAR summed (adds the simple-ratio stretch) | 31.0 | -20.8 [-29.2, -11.7] |
+| k × fAPAR × PAR summed (adds sunlight; the light use efficiency model) | 31.1 | +0.1 [-2.3, 2.7] |
+
+Summing over the season on its own made 2012 worse. Removing the bare-soil
+baseline helped a little. Sunlight added nothing in 2012, and about a bushel
+across all years. Most of the gain came from one step: the simple ratio
+(1 + NDVI)/(1 - NDVI) that fAPAR is built on. NDVI saturates over dense
+canopy, so a drought that thins the canopy moves it only a little near the top
+of its range. The simple ratio stretches that range back out: NDVI falling from
+0.85 to 0.75 is a 12% drop, while fAPAR roughly halves. The light use efficiency
+model survived 2012 because it undoes NDVI's saturation, not because of its
+light budget.
 
 The 2012 comparison is one season. It shows the light use efficiency model can
 cope with a drought, not that it generally copes better.
@@ -385,7 +406,27 @@ it.
 
 The current year's corn map is still used at every cutoff, and it would not
 exist yet in practice. Using the previous year's map instead needs the NDVI
-extraction rerun and is planned.
+extraction rerun, and is listed under possible further work.
+
+**The light use efficiency model in season.** Cut off early, it sums only the
+light absorbed so far, and scored 95 at the end of June. Adding the light still
+to come makes it a fair in-season model: each remaining composite is filled
+with the county's own average fAPAR and sunlight from the training years,
+recomputed inside every fold. With a year and a state held out:
+
+| Known by | Light so far only | Plus the average rest of season | Plus the rest scaled by the season so far | Gradient boosting |
+|---|---|---|---|---|
+| Late June | 95.1 | 38.9 | 85.7 | 33.1 |
+| Late July | 45.6 | 31.6 | 44.1 | 25.2 |
+| Late August | 29.3 | 26.4 | 29.0 | 22.6 |
+| Full season | 25.6 | 25.6 | 25.6 | 22.0 |
+
+Filling the rest of the season with the county's average removes the collapse,
+but the model is still no better than the trend line (34.1) until late July and
+trails gradient boosting at every cutoff. Scaling the rest of the season by how
+this season's canopy compares so far makes it worse: early fAPAR mostly
+reflects planting date and green-up timing, which say little about how large
+the canopy will get. Holding a year out alone gives the same pattern.
 
 ### What the model uses
 
@@ -715,7 +756,7 @@ Kept here because each one changed a number.
 
 ---
 
-## Planned extensions
+## Possible further work
 
 ### Sentinel-2 at 10 m, with the 10 m corn map
 
@@ -748,10 +789,6 @@ scope here.
 ### Smaller ones
 
 - A previous-year crop mask, for a true in-season test.
-- An in-season light use efficiency model that adds expected radiation for the
-  rest of the season.
-- A one-parameter model on the season NDVI integral, to separate integration
-  from physics in 2012.
 
 ---
 
@@ -789,6 +826,8 @@ NASS_API_KEY=your_key_here
 | `11_robustness.py` | Stronger holdouts, controls, intervals, in-season, importance | about 8 minutes |
 | `12_figures.py` | The figures in this README | seconds |
 | `13_tuning.py` | Nested tuning, three versions compared | about 45 minutes |
+| `19_lue_ladder.py` | One-parameter ladder separating what helped in 2012 | a few minutes |
+| `20_inseason_lue.py` | Light use efficiency in season, with expected light for the rest | a few minutes |
 
 For the out-of-time test, after the above:
 
