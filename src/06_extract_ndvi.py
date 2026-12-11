@@ -70,6 +70,27 @@ GOOD_RELIABILITY = (0, 1)
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
 
 
+def load_signed(href, retries=8):
+    """Open and download a whole asset, retrying both. open_signed only
+    retried the open; a download that came back empty (0 of 375 KB)
+    stopped the previous-year-mask run 41 minutes into 2009. Each retry
+    signs afresh. Five retries over 100 seconds were not enough the next
+    night, when one file came back short five times running, so the
+    waits now grow to five minutes, about 20 minutes in all."""
+    last = None
+    for attempt in range(1, retries + 1):
+        try:
+            return rioxarray.open_rasterio(pc.sign(href), masked=True).squeeze().load()
+        except Exception as e:                      # noqa: BLE001
+            last = e
+            if attempt < retries:
+                wait = min(30 * attempt, 300)
+                print(f"      download failed ({type(e).__name__}), retry "
+                      f"{attempt}/{retries - 1} in {wait} s", flush=True)
+                time.sleep(wait)
+    raise last
+
+
 def open_signed(href, retries=3):
     """Sign at read time. A token stamped on during a catalogue search
     is rotated before a long run reaches the asset, which returned
@@ -154,8 +175,7 @@ def run_year(cat, counties, year):
         if not its:
             continue
         items_by_tile[(h, v)] = its
-        samples[(h, v)] = open_signed(
-            its[0].assets["250m_16_days_NDVI"].href).load()
+        samples[(h, v)] = load_signed(its[0].assets["250m_16_days_NDVI"].href)
 
     assigned = {}
     unassigned = []
@@ -189,18 +209,27 @@ def run_year(cat, counties, year):
     rows, mismatches = [], []
     done = 0
     total_units = sum(len(items_by_tile[k]) * len(v) for k, v in assigned.items())
+    OUTDIR.mkdir(parents=True, exist_ok=True)
 
     for (h, v), here in sorted(assigned.items()):
         items = items_by_tile[(h, v)]
+        # Saved after every tile, so a crash costs one tile rather than
+        # the year. A rerun picks up the tiles already finished.
+        part = OUTDIR / f"partial_{year}_h{h:02d}v{v:02d}.parquet"
+        if part.exists():
+            rows.extend(pd.read_parquet(part).to_dict("records"))
+            done += len(items) * len(here)
+            print(f"  h{h:02d}v{v:02d}: already done, loaded from {part.name}", flush=True)
+            continue
+        tile_start = len(rows)
         print(f"  h{h:02d}v{v:02d}: {len(items)} composites, {len(here)} counties",
               flush=True)
 
         for n, item in enumerate(items, 1):
             date = item.properties["start_datetime"][:10]
             t_date = time.time()
-            ndvi_tile = open_signed(item.assets["250m_16_days_NDVI"].href).load()
-            rel_tile = open_signed(
-                item.assets["250m_16_days_pixel_reliability"].href).load()
+            ndvi_tile = load_signed(item.assets["250m_16_days_NDVI"].href)
+            rel_tile = load_signed(item.assets["250m_16_days_pixel_reliability"].href)
 
             for fips, g in here:
                 if fips not in masks:
@@ -239,9 +268,14 @@ def run_year(cat, counties, year):
                   f"{time.time()-t_date:5.1f}s  "
                   f"{el/60:5.1f} min elapsed, ~{left:5.1f} min left", flush=True)
 
+        pd.DataFrame(rows[tile_start:], columns=["fips", "year", "date", "ndvi",
+                                                 "usable_px", "county_px"]).to_parquet(
+            part, index=False)
+
     df = pd.DataFrame(rows)
-    OUTDIR.mkdir(parents=True, exist_ok=True)
     df.to_parquet(OUTDIR / f"ndvi_{year}.parquet", index=False)
+    for p in OUTDIR.glob(f"partial_{year}_*.parquet"):
+        p.unlink()
 
     mins = (time.time() - t0) / 60
     print(f"  rows {len(df):,}  counties {df.fips.nunique()}  "
