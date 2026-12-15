@@ -330,29 +330,60 @@ def analyse(df):
     # county shares a year's weather, so 14 seasons are the real sample
     # size. Resampling counties gave a falsely narrow interval that
     # excluded zero on synthetic data with no trend at all.
+    #
+    # One resample serves both series, and the difference is taken inside
+    # the loop. Forest and corn NDVI move together from year to year
+    # (correlation below), so subtracting two independently resampled
+    # distributions would ignore that and give an interval about 60%
+    # wider, in the direction that favours this section's conclusion.
+    #
+    # A draw with fewer than three distinct years cannot carry a slope.
+    # Skipping it would leave fewer than B replicates and condition the
+    # distribution on the filter, so it is redrawn instead.
     rng = np.random.default_rng(SEED)
     f_yr = yr.loc[2008:2021, "anomaly"]
     crop = pd.read_parquet(ROOT / "data" / "model_table.parquet")
     c_yr = crop.groupby("year").ndvi_peak.mean().loc[2008:2021]
+    x = f_yr.index.to_numpy(dtype=float)
+    fv, cvv = f_yr.to_numpy(), c_yr.to_numpy()
 
-    def slope_ci(s):
-        x, y = s.index.to_numpy(dtype=float), s.to_numpy()
-        point = np.polyfit(x, y, 1)[0]
-        boots = []
-        for _ in range(B):
+    def slope(xx, yy):
+        return float(np.polyfit(xx, yy, 1)[0])
+
+    bf, bc, bd = np.empty(B), np.empty(B), np.empty(B)
+    for b in range(B):
+        i = rng.integers(0, len(x), len(x))
+        while np.unique(x[i]).size <= 2:
             i = rng.integers(0, len(x), len(x))
-            if np.unique(x[i]).size > 2:
-                boots.append(np.polyfit(x[i], y[i], 1)[0])
-        return point, *np.percentile(boots, [2.5, 97.5])
+        bf[b], bc[b] = slope(x[i], fv[i]), slope(x[i], cvv[i])
+        bd[b] = bc[b] - bf[b]
 
-    fs, flo, fhi = slope_ci(f_yr)
-    cs, clo, chi = slope_ci(c_yr)
+    fs, cs = slope(x, fv), slope(x, cvv)
+    flo, fhi = np.percentile(bf, [2.5, 97.5])
+    clo, chi = np.percentile(bc, [2.5, 97.5])
+    dlo, dhi = np.percentile(bd, [2.5, 97.5])
+    corr = float(np.corrcoef(fv, cvv)[0, 1])
     print(f"\n--- trend 2008-2021, intervals from resampling years ---")
-    print(f"  forest NDVI     {fs:+.5f} per year  [{flo:+.5f}, {fhi:+.5f}]  "
+    print(f"  forest NDVI      {fs:+.5f} per year  [{flo:+.5f}, {fhi:+.5f}]  "
           f"({cy.fips.nunique()} counties)")
-    print(f"  corn peak NDVI  {cs:+.5f} per year  [{clo:+.5f}, {chi:+.5f}]")
-    print("  If the forest interval sits near zero and well below the corn slope,")
-    print("  the corn greening is in the canopy, not the sensor.")
+    print(f"  corn peak NDVI   {cs:+.5f} per year  [{clo:+.5f}, {chi:+.5f}]")
+    print(f"  corn minus forest {cs - fs:+.5f} per year  [{dlo:+.5f}, {dhi:+.5f}]"
+          f"   paired on one year resample")
+    print(f"  correlation of the two annual series: {corr:.3f}")
+    # What the interval allows, rather than whether it excludes zero. A
+    # non-rejection is not evidence that the two trends are equal.
+    print(f"\n  the forest trend accounts for between "
+          f"{100 * fs / (fs + dhi):.0f}% and {100 * fs / max(fs + dlo, 1e-9):.0f}% "
+          f"of corn's, so these data cannot separate a shared driver from a "
+          f"corn-specific one")
+    RESULTS.mkdir(exist_ok=True)
+    pd.DataFrame([
+        {"series": "forest_ndvi", "slope": fs, "lo95": flo, "hi95": fhi},
+        {"series": "corn_peak_ndvi", "slope": cs, "lo95": clo, "hi95": chi},
+        {"series": "corn_minus_forest_paired", "slope": cs - fs, "lo95": dlo, "hi95": dhi},
+        {"series": "correlation_of_annual_series", "slope": corr,
+         "lo95": np.nan, "hi95": np.nan},
+    ]).to_csv(RESULTS / "drift_trend_comparison.csv", index=False)
     return yr
 
 
@@ -395,7 +426,8 @@ def main() -> None:
     yr = analyse(df)
     RESULTS.mkdir(exist_ok=True)
     yr.to_csv(RESULTS / f"drift_forest_by_year_{TAG}.csv")
-    print(f"\nwritten: {RESULTS / f'drift_forest_by_year_{TAG}.csv'}")
+    print(f"\nwritten: {RESULTS / f'drift_forest_by_year_{TAG}.csv'}, "
+          f"{RESULTS / 'drift_trend_comparison.csv'}")
     print(f"total {(time.time() - t0) / 60:.1f} min")
 
 

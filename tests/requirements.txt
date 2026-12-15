@@ -1,0 +1,8 @@
+# Just enough to import the modules the tests exercise. The pipeline
+# itself needs environment.lock.yml; these are the pure-Python pieces.
+pytest>=8.0
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+lightgbm>=4.0
+geopandas>=1.0

@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>County corn yield from satellites: how much a random split flatters</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<!-- Subresource integrity: the browser refuses the file if its hash does not
+     match, so a compromised CDN cannot alter a results page. Each value is the
+     sha384 of the exact pinned version; changing a version means recomputing it. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"
+      crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
   :root {
     --bg: #14161a; --panel: #1c1f25; --panel2: #23272e; --ink: #e9eaec;
@@ -62,6 +67,11 @@
     letter-spacing: .06em; color: var(--muted); font-weight: 600; }
   .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
     border: 1px solid rgba(255,255,255,.2); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  noscript .fallback { display: block; padding: 20px 26px; max-width: 80ch; line-height: 1.6; }
+  noscript table { border-collapse: collapse; margin: 12px 0; }
+  noscript th, noscript td { border: 1px solid var(--rule); padding: 5px 12px; text-align: left; }
 </style>
 </head>
 <body>
@@ -73,6 +83,28 @@
     <b id="sStrict"></b>. Switch between the two below and watch the map change.
     <a href="https://github.com/sruthi-swathandran/crop-yield-modelling">Method and findings</a>.</p>
 </header>
+<noscript>
+  <div class="fallback">
+    <h2>This map needs JavaScript</h2>
+    <p>The headline result, without it. A gradient boosting model on MODIS NDVI,
+      721 Corn Belt counties, root mean squared error in bushels per acre:</p>
+    <table>
+      <tr><th>How the model was tested</th><th>Error</th></tr>
+      <tr><td>Random split, what most papers report</td><td>14.8</td></tr>
+      <tr><td>One district held out</td><td>16.6</td></tr>
+      <tr><td>One season held out</td><td>19.1</td></tr>
+      <tr><td>A district and its neighbours held out</td><td>19.6</td></tr>
+      <tr><td>One state held out</td><td>20.4</td></tr>
+      <tr><td>A season and a state held out</td><td>22.0</td></tr>
+    </table>
+    <p>Against a mean yield of 161. A random split reports 48% less error than
+      the hardest scheme, which is closest to how such a model would be used.
+      Full method and findings:
+      <a href="https://github.com/sruthi-swathandran/crop-yield-modelling">the
+      repository</a>.</p>
+  </div>
+</noscript>
+
 <main>
   <div id="map"></div>
   <aside>
@@ -100,15 +132,20 @@
       <div class="label">How the model was tested</div>
       <div class="seg" id="holdSeg"></div>
     </div>
-    <div class="group"><div class="stat" id="stat"></div></div>
+    <div class="group"><div class="stat" id="stat" role="status" aria-live="polite"></div></div>
+    <p class="sr-only" id="announce" role="status" aria-live="polite"></p>
     <div class="group county" id="county">
       <p class="hint">Click a county for its yields across every season and its NDVI curve.</p>
     </div>
   </aside>
 </main>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+        integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 // Everything shown is computed by src/22_export_web.py from saved model
 // output; this page only draws it. Prediction slot 1 is the random split
@@ -275,6 +312,16 @@ function restyle() {
 function refresh() {
   document.getElementById("yearLabel").textContent = state.year;
   buildButtons(); drawLegend(); drawStat(); restyle(); drawCounty();
+  // The map itself is not reachable by a screen reader, so say in words
+  // what the controls just changed. aria-live on the stat box covers the
+  // numbers; this covers the view.
+  const what = state.view === "s2"
+    ? {mod: "MODIS error", s2: "Sentinel-2 error", gain: "which sensor was closer"}[state.show]
+    : {act: "actual yield", pred: "prediction", err: "error"}[state.show];
+  const how = state.view === "s2" ? "Iowa, a year and a district held out"
+                                  : holdLabels(state.year)[state.hold - 1].toLowerCase();
+  document.getElementById("announce").textContent =
+    `Map showing ${what} for ${state.year}, ${how}.`;
 }
 
 async function drawCounty() {

@@ -25,11 +25,12 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
 1. **A random split understates the error by a third.** Gradient boosting
    scores 14.8 [14.0, 15.8] on random folds and 22.0 [19.9, 24.5] when a whole
    year and a whole state are held out together.
-2. **An unseen place is at least as hard as an unseen season, once the spatial
-   test stops leaking.** Holding out a single district made space look easy
-   (16.6). Excluding the district's neighbours as well raised that to 19.6, and
-   holding out a whole state to 20.4, which is harder than an unseen year
-   (19.1).
+2. **A spatial holdout that leaves neighbours in training measures almost
+   nothing.** Holding out a single district made space look easy (16.6).
+   Excluding the district's neighbours as well raised that to 19.6, and holding
+   out a whole state to 20.4, against 19.1 for an unseen year. Which of state
+   and year is harder cannot be settled with eight states; that the leaking
+   version was flattering the model can.
 3. **Under strict spatial holdouts, gradient boosting is no better than ridge
    regression.** Boosting wins clearly on random folds (by 3.4). When
    neighbouring districts, a whole state, or a year and a state together are
@@ -69,8 +70,8 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     pure, stable forest the sun stood 3 to 6 degrees lower at overpass in 2022
     to 2024, and forest NDVI stayed inside its normal year-to-year range. A
     shift larger than about 0.018 would have shown. Forest NDVI also rose over
-    2008 to 2021, almost as much as corn's did, so the greening of corn in
-    the satellite record cannot be attributed to the crop.
+    2008 to 2021, by somewhere between a third of corn's rise and the whole of
+    it, so the greening of corn in the record cannot be credited to the crop.
 11. **Sentinel-2 at 20 m did not predict Iowa county yields better than MODIS
     at 250 m.** With same-season data in training, MODIS was better by 1.3 to
     1.7 bushels. With seasons held out, the two were within 0.7 bushels in
@@ -274,12 +275,36 @@ than an unseen place: 19.1 against 16.6, a difference of 2.5 [1.2, 3.8].
 
 That comparison was flattering the spatial side. A held-out district's
 neighbours were still in training. Removing them as well cost 3.0 [2.3, 3.8].
-Holding out a whole state cost 3.8 [2.9, 4.7] over the district holdout, and
-made an unseen state harder than an unseen year by 1.3 [0.5, 2.1].
+Holding out a whole state cost 3.8 [2.9, 4.7] over the district holdout.
 
 The earlier conclusion, that temporal leakage matters more than spatial leakage,
-was an artefact of a weak spatial test. With an adequate one, place is at least
-as hard as season.
+was an artefact of a weak spatial test. With an adequate one, the gap closes:
+an unseen state (20.4) and an unseen year (19.1) are within about a bushel.
+
+**How far that last comparison can be pushed.** Every interval above comes from
+resampling the fourteen seasons, which is right for a claim about seasons and
+says nothing about which eight states happened to be in the study. Repeating
+each comparison with the spatial dimension resampled too, by weighting each
+season-and-state cell by the product of its draw counts, and separately by a
+leave-one-state-out jackknife:
+
+| Comparison | Seasons resampled | Seasons and states | Jackknife over states |
+|---|---|---|---|
+| Buffered district minus plain district | +3.0 [2.3, 3.8] | +3.0 [1.7, 4.9] | +3.0 [1.1, 4.9] |
+| Unseen state minus unseen district | +3.8 [2.9, 4.7] | +3.8 [1.8, 6.3] | +3.8 [1.1, 6.4] |
+| Unseen year minus unseen district | +2.5 [1.3, 3.8] | +2.5 [0.9, 4.6] | +2.5 [0.9, 4.0] |
+| Cost of the operational holdout | +7.2 [5.6, 8.9] | +7.2 [4.6, 10.0] | +7.2 [4.6, 9.7] |
+| **Unseen state minus unseen year** | **+1.3 [0.5, 2.1]** | **+1.3 [-1.7, 4.5]** | **+1.3 [-2.5, 5.1]** |
+
+Of eight comparisons tested this way, one verdict changes, and it is the
+state-against-year ranking. With eight states it cannot be told from zero. So
+the claim this section supports is that **proper spatial holdouts are much
+harder than a leaking one**, not that place beats season: everything about the
+leak survives spatial uncertainty, and the finer ranking does not.
+
+Eight states is few clusters, so the wider intervals are themselves rough, and
+all of them are conditional on these eight states. `25_spatial_uncertainty.py`
+produces the table from the saved predictions without refitting anything.
 
 ### Flexible against linear
 
@@ -306,22 +331,33 @@ because parameters with physical meaning should carry further.
 
 How much worse each model gets from random folds to year and state held out:
 
-| Model | Parameters | Random | Year and state | Ratio |
-|---|---|---|---|---|
-| Gradient boosting | hundreds | 14.8 | 22.0 | 1.48 [1.39, 1.57] |
-| Ridge | 25 | 18.2 | 21.5 | 1.18 [1.14, 1.21] |
-| Linear on peak NDVI | 2 | 22.7 | 24.5 | 1.08 [1.07, 1.09] |
-| Trend line | 2 | 32.4 | 34.1 | 1.05 [1.04, 1.07] |
-| k × peak NDVI | 1 | 27.9 | 29.0 | 1.04 [1.04, 1.04] |
-| Light use efficiency | 1 | 25.3 | 25.6 | 1.01 [1.01, 1.02] |
+| Model | Parameters | Random | Year and state | Bushels lost | Ratio |
+|---|---|---|---|---|---|
+| Gradient boosting | hundreds | 14.8 | 22.0 | +7.2 [5.6, 8.9] | 1.48 |
+| Ridge | 25 | 18.2 | 21.5 | +3.3 [2.5, 4.1] | 1.18 |
+| Linear on peak NDVI | 2 | 22.7 | 24.5 | +1.8 | 1.08 |
+| Trend line | 2 | 32.4 | 34.1 | +1.7 | 1.05 |
+| k × peak NDVI | 1 | 27.9 | 29.0 | +1.1 [0.9, 1.4] | 1.04 |
+| Light use efficiency | 1 | 25.3 | 25.6 | +0.3 [0.2, 0.4] | 1.01 |
 
 ![Rise in error from random folds to year and state held out, by model](figures/degradation.png)
 
-The light use efficiency model does degrade least. But degradation tracks the
-number of fitted parameters almost exactly, and models with no physics in them,
-one parameter on peak NDVI or a trend line, are nearly as stable. Against its
-closest control, k × peak NDVI, the light use efficiency model is 2.5 to 3.4
-bushels better in every scheme, but none of those intervals excludes zero.
+The light use efficiency model does degrade least, in bushels and as a ratio.
+But both columns track the number of fitted parameters, and models with no
+physics in them, one parameter on peak NDVI or a trend line, are nearly as
+stable. Against its closest control, k × peak NDVI, the light use efficiency
+model is 2.5 to 3.4 bushels better in every scheme, but none of those intervals
+excludes zero.
+
+**The ratio has a confound the bushels column does not.** A ratio of
+RMSE(strict) to RMSE(random) is mechanically compressed for a model whose error
+is mostly irreducible: the trend line starts at 32.4 and has little
+fold-specific variance left to inflate. Parameter count and the share of error
+that is variance are nearly collinear across this set of models, so both
+explanations fit. The one pair that separates them is weak support for
+parameter count: two parameters on peak NDVI give 1.08 against one parameter's
+1.04. The bushels column carries the same ordering without the confound, which
+is why it is given first.
 
 Its stability is mostly that of a model with one parameter. It also stays less
 accurate than gradient boosting everywhere, by 3.6 [1.8, 5.5] even under the
@@ -532,7 +568,8 @@ variance, since most variation is between counties rather than years.
 An earlier draft added that corn NDVI rises over the period (season APAR from
 about 480 MJ/m² in 2008 to 560 to 580 from 2016 on), so NDVI already carries
 the trend. The forest test below undercuts that: forest NDVI rose over the same
-years, by more than half as much, so the rise cannot be credited to the crop.
+years, by somewhere between a third of corn's rise and the whole of it, so the
+rise cannot be credited to the crop.
 
 Either way, that conclusion holds only inside the record. The next section shows
 it reversing once the model has to predict beyond it.
@@ -565,9 +602,29 @@ the future with the state held out it scored 23.9, inside the interval. The
 held-out-year scores were about 10% optimistic, a much smaller gap than the one
 between random folds and either.
 
+**That is not an artefact of a changing county population.** NASS published 613,
+570 and 487 county estimates across the three test seasons, withholding where
+too few farms report, which is not random with respect to county size or yield.
+Only 410 counties appear in all three, and they average about three bushels
+higher than the full set, so the attrition is selective. Repeating the whole
+test on those 410 alone (`15_out_of_time.py --common-counties`), the per-season
+bias barely moves:
+
+| Season | Bias, all counties | Bias, the common 410 |
+|---|---|---|
+| 2022 | +12.7 | +11.2 |
+| 2023 | +14.5 | +14.5 |
+| 2024 | -7.2 | -8.2 |
+
+Errors are slightly lower throughout on the common set, and the held-out-year
+estimates look better rather than worse: 7% and 4% optimistic instead of 12%
+and 9%. Every conclusion below, including the detrending result and the
+Sentinel-2 comparison that leans on 2024, holds on a constant population.
+
 **Detrending decides the future.** Inside the record it made no measurable
-difference. Here the raw model is 4.9 [2.9, 7.0] worse, and its error grows each
-year as yields keep rising past anything it was trained on:
+difference. Here the raw model is 4.9 [2.9, 7.0] worse, and 6.4 [4.3, 8.4] on
+the common 410, and its error grows each year as yields keep rising past
+anything it was trained on:
 
 ![Mean error per test season, detrended against raw](figures/future_bias.png)
 
@@ -623,12 +680,19 @@ also differ in structure, and a drift effect on one need not equal the effect
 on the other.
 
 **The forest greened too.** Over 2008 to 2021 forest NDVI rose 0.0013 a year
-[0.0006, 0.0025], against 0.0023 [0.0011, 0.0050] for corn peak NDVI, both
-with intervals from resampling years. The difference, 0.0010 [-0.0001, 0.0027],
-is not distinguishable from zero, and forest and corn NDVI move together from
-year to year (correlation 0.88). Whatever raised corn NDVI over the period,
-whether weather, the sensor or something regional, raised forest NDVI nearly as
-much. A first version of this test used forest from the 2021 map alone and gave
+[0.0006, 0.0025], against 0.0023 [0.0011, 0.0050] for corn peak NDVI, both with
+intervals from resampling years. The difference is 0.0010 [-0.0002, 0.0026],
+from one year resample used for both series, since the two move together from
+year to year (correlation 0.88); subtracting two independent resamples would
+give an interval 60% wider. The figures are in
+`results/drift_trend_comparison.csv`.
+
+That interval does not show the two trends are equal. It allows the forest
+trend to account for anywhere between **a third of corn's rise and the whole
+of it**: corn could be greening at three times the forest rate and these
+fourteen seasons would not separate it. What can be said is narrower, and is the part that matters here:
+the greening of corn in the satellite record cannot be credited to the crop,
+because land that was not farmed greened too. A first version of this test used forest from the 2021 map alone and gave
 nearly identical results: the same forest trend to within 0.0001 a year, and
 the same 2022 to 2024 z-scores to within 0.03.
 
@@ -816,9 +880,16 @@ scope here.
 ## Setup
 
 ```
-conda env create -f environment.yml
+conda env create -f environment.lock.yml
 conda activate cropyield
 ```
+
+The lock file, not `environment.yml`, which pins only Python 3.11 and is kept
+as the record of direct dependencies. Two things here depend on exact versions:
+the determinism settings in `09_baseline_gbm.py` are LightGBM-specific, and
+`11_robustness.py` stops the run if a refit differs from the saved predictions
+by more than 1e-6. A fresh resolve picks a different LightGBM and that check
+fails for reasons unrelated to the analysis.
 
 A free NASS Quick Stats API key is needed, from
 <https://quickstats.nass.usda.gov/api>. Put it in `.env`:
@@ -852,7 +923,30 @@ NASS_API_KEY=your_key_here
 | `06_extract_ndvi.py --years 2009-2021 --mask-lag 1` | NDVI weighted with the previous year's corn map | about 10 hours |
 | `07_features.py --years 2009-2021 --ndvi-dir data/ndvi_lag1 --out data/model_table_lag1.parquet` | Features from it | about a minute |
 | `21_inseason_lagmask.py` | In-season test with last year's corn map against this year's | a few minutes |
+| `25_spatial_uncertainty.py` | Intervals carrying spatial as well as seasonal uncertainty | under a minute |
+| `15_out_of_time.py --common-counties` | The same out-of-time test on the 410 counties published in all three seasons | seconds |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
+
+### Tests
+
+```
+pip install -r tests/requirements.txt
+pytest tests -q
+```
+
+29 tests, about two seconds, no data needed. They cover the fold generators,
+the phenology summaries, the light use efficiency conversions and the scoring.
+The pipeline's own checks are runtime assertions inside scripts that take hours,
+so they only fire on a full rebuild; these fire on every push, through
+`.github/workflows/tests.yml`.
+
+The fold tests are the ones that matter. Every headline here is a comparison
+between holdout schemes, so a generator that leaked a row would raise nothing
+and quietly shrink the gap the project is about. The suite was checked by
+breaking three things on purpose, each caught by the test written for it: making
+`both_state` exclude only the intersection of the held-out year and state rather
+than both in full, dropping the neighbour exclusion from `region_buffer`, and
+making the phenology rates count array positions instead of composite numbers.
 
 The interactive map is `docs/index.html`, served by GitHub Pages from `docs/`.
 The Streamlit app runs with `pip install -r app/requirements.txt` then

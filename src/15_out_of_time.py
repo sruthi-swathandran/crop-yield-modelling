@@ -132,10 +132,30 @@ def district_boot(long, rng):
 
 
 def main() -> None:
-    tee_to("future")
+    # --common-counties keeps only counties NASS published in all three
+    # test seasons. Its county counts fall 613, 570, 487 across 2022 to
+    # 2024, because it withholds an estimate where too few farms report,
+    # and that is not random with respect to county size or yield. So the
+    # three years are partly different populations, and 2024, which
+    # carries the detrending and Sentinel-2 conclusions, rests on the
+    # smallest and most selected sample. On the common set the
+    # populations are identical and only the seasons differ.
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--common-counties", action="store_true")
+    common = ap.parse_args().common_counties
+    tee_to("future_common" if common else "future")
     t0 = time.time()
     train = base.load()
     test = load_recent()
+    if common:
+        n_year = test.groupby("fips").year.nunique()
+        keep = set(n_year[n_year == test.year.nunique()].index)
+        before = len(test)
+        test = test[test.fips.isin(keep)].reset_index(drop=True)
+        print(f"common counties only: {len(keep)} counties in all "
+              f"{test.year.nunique()} test seasons, {before - len(test)} "
+              f"county-years dropped")
     print(f"train: {len(train):,} county-years, {train.fips.nunique()} counties, "
           f"{train.year.min()}-{train.year.max()}")
     print(f"test : {len(test):,} county-years, {test.fips.nunique()} counties, "
@@ -237,11 +257,23 @@ def main() -> None:
     print(diffs.round(2).to_string(index=False))
 
     RESULTS.mkdir(exist_ok=True)
-    long.to_parquet(PRED_OUT, index=False)
-    scores.to_csv(RESULTS / "future_scores.csv", index=False)
-    byy.to_csv(RESULTS / "future_by_year.csv", index=False)
-    diffs.to_csv(RESULTS / "future_differences.csv", index=False)
-    print(f"\nwritten: {PRED_OUT} and three tables in {RESULTS}")
+    tag = "_common" if common else ""
+    out = PRED_OUT.with_name(f"predictions_future{tag}.parquet")
+    long.to_parquet(out, index=False)
+    scores.to_csv(RESULTS / f"future_scores{tag}.csv", index=False)
+    byy.to_csv(RESULTS / f"future_by_year{tag}.csv", index=False)
+    diffs.to_csv(RESULTS / f"future_differences{tag}.csv", index=False)
+    print(f"\nwritten: {out} and three tables in {RESULTS}")
+    if common:
+        base_by = RESULTS / "future_by_year.csv"
+        if base_by.exists():
+            a = pd.read_csv(base_by).query("model == 'gbm_detrended'")
+            b = byy.query("model == 'gbm_detrended'")
+            j = a.merge(b, on=["scheme", "year"], suffixes=("_all", "_common"))
+            print("\n--- gradient boosting bias by year: all counties against the "
+                  "common set ---")
+            print(j[["scheme", "year", "bias_all", "bias_common",
+                     "rmse_all", "rmse_common"]].round(1).to_string(index=False))
     print(f"total {(time.time() - t0) / 60:.1f} min")
 
 

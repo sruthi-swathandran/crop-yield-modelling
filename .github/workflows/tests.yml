@@ -1,0 +1,26 @@
+name: tests
+
+# The pipeline takes about 40 hours across three environments and needs
+# data that is not committed, so CI cannot rebuild it. What it can do is
+# check the pure functions underneath: the fold generators, the phenology
+# summaries, the light use efficiency conversions and the scoring. A fold
+# generator that leaked a row would change every headline in the README
+# without raising anything, which is why those tests run on every push.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r tests/requirements.txt
+      - run: pytest tests -q
