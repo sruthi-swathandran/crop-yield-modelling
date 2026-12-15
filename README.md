@@ -10,6 +10,11 @@ predicts better than 250 m MODIS on the same Iowa counties.
 Status: **complete**, including the out-of-time test and the Sentinel-2
 comparison. Possible further work is listed at the end.
 
+**Explore it:** [interactive county map](https://sruthi-swathandran.github.io/crop-yield-modelling/)
+(every season from 2008 to 2024, a random split against a year and state held
+out, any county's history, and Iowa's MODIS against Sentinel-2). A Streamlit
+version with the same data is in `app/`.
+
 ---
 
 ## Findings
@@ -40,7 +45,9 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
    26 bushels gained to one step: the simple-ratio transform inside fAPAR,
    which undoes NDVI's saturation over dense canopy. Sunlight added nothing.
 6. **Most of the skill is available by late July and nearly all of it by late
-   August.** By late June there is almost none.
+   August.** By late June there is almost none. Using last year's corn map, the
+   one a forecaster would actually have in July, costs 2 to 3 bushels from late
+   July on.
 7. **Removing the yield trend made no difference inside the record and a large
    one beyond it.** Within 2008 to 2021 the two versions were within 0.25
    bushels. Predicting 2022 to 2024, the model trained on raw yield was 4.9
@@ -404,9 +411,26 @@ By late June the model is barely better than the trend line. By late July it has
 about three quarters of its full-season skill and by late August nearly all of
 it.
 
-The current year's corn map is still used at every cutoff, and it would not
-exist yet in practice. Using the previous year's map instead needs the NDVI
-extraction rerun, and is listed under possible further work.
+**With the corn map a forecaster would actually have.** Those cutoffs weight the
+NDVI with that year's corn map, which USDA publishes the following February. In
+July a forecaster has last year's, and in a corn and soybean rotation many of
+last year's corn fields are this year's soybeans. The NDVI extraction was rerun
+for 2009 to 2021 weighting each year with the previous year's map, and the same
+in-season models refitted on identical rows. Last year's map makes June NDVI
+0.06 lower (soybeans green up later than corn), leaves midsummer unchanged, and
+makes late-season NDVI 0.02 higher (soybeans stay green after corn dries down).
+With a year and a state held out:
+
+| Known by | This year's map | Last year's map | Cost |
+|---|---|---|---|
+| Late June | 33.8 | 34.1 | +0.3 [-0.9, 1.3] |
+| Late July | 25.9 | 28.0 | +2.1 [0.2, 4.2] |
+| Late August | 23.2 | 25.7 | +2.5 [0.8, 4.8] |
+| Full season | 22.8 | 25.4 | +2.6 [0.7, 5.0] |
+
+A realistic forecast loses 2 to 3 bushels from late July on, about a tenth of
+its error. Holding a year out alone gives 2.8 to 3.1. Late June loses nothing,
+having almost no skill to lose.
 
 **The light use efficiency model in season.** Cut off early, it sums only the
 light absorbed so far, and scored 95 at the end of June. Adding the light still
@@ -786,9 +810,6 @@ Computer. NASA plans to wind down Terra and Aqua from late 2026 and points users
 to VIIRS. Moving the pipeline to VIIRS is the natural next step and is out of
 scope here.
 
-### Smaller ones
-
-- A previous-year crop mask, for a true in-season test.
 
 ---
 
@@ -828,6 +849,14 @@ NASS_API_KEY=your_key_here
 | `13_tuning.py` | Nested tuning, three versions compared | about 45 minutes |
 | `19_lue_ladder.py` | One-parameter ladder separating what helped in 2012 | a few minutes |
 | `20_inseason_lue.py` | Light use efficiency in season, with expected light for the rest | a few minutes |
+| `06_extract_ndvi.py --years 2009-2021 --mask-lag 1` | NDVI weighted with the previous year's corn map | about 10 hours |
+| `07_features.py --years 2009-2021 --ndvi-dir data/ndvi_lag1 --out data/model_table_lag1.parquet` | Features from it | about a minute |
+| `21_inseason_lagmask.py` | In-season test with last year's corn map against this year's | a few minutes |
+| `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
+
+The interactive map is `docs/index.html`, served by GitHub Pages from `docs/`.
+The Streamlit app runs with `pip install -r app/requirements.txt` then
+`streamlit run app/streamlit_app.py`; it reads only committed files.
 
 For the out-of-time test, after the above:
 
