@@ -77,6 +77,12 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     1.7 bushels. With seasons held out, the two were within 0.7 bushels in
     2017 to 2023. The one exception was 2024, a record crop above every
     training year, which MODIS underestimated by 40 and Sentinel-2 by 17.
+12. **Nor did 10 m imagery with a 10 m crop mask.** In 2024, the one season
+    USDA publishes the crop map at 10 m, sharpening the imagery changed county
+    NDVI by 0.0000 and sharpening the mask by -0.0009. A 30 m mask already
+    traces Iowa corn fields, which are far larger than 30 m. The mixed-pixel
+    mechanism does show up, with the mask effect four times larger in the
+    counties with least corn, but it is negligible everywhere.
 
 Each is set out with its evidence below.
 
@@ -780,9 +786,58 @@ is the ordering the hypothesis predicts, but every interval spans zero.
 not buy better yield prediction than 250 m MODIS composites in seven of eight
 seasons. The pixel purity advantage is real but small once averaged over a
 county, and MODIS's 16-day compositing gives it a cleaner time series than one
-clear day per window. The comparison does not cover 10 m imagery, a 10 m corn
-map, or a compositing method that takes the best of several Sentinel-2 dates,
-any of which could change it.
+clear day per window.
+
+### Would 10 metres, and a 10 metre crop mask, have done better?
+
+The comparison above held the crop mask at 30 m, because that is all the
+Cropland Data Layer offered until 2024. From 2024 USDA publishes it at 10 m,
+so one season allows the imagery and the mask to be sharpened separately.
+Twenty Iowa counties spanning the state's corn-share range, 2024, all fourteen
+windows, on the dates and scenes the 20 m run already used:
+
+| Step | Change in county NDVI | Largest |
+|---|---|---|
+| Finer imagery, 20 m to 10 m, mask held at 30 m | -0.0000 (sd 0.0025) | 0.017 |
+| Finer mask, 30 m to 10 m, imagery held at 10 m | -0.0009 (sd 0.0038) | 0.014 |
+
+**Neither step changes the signal.** This was predicted before the run, from a
+ceiling visible in one county: with the 30 m map, pixels at least 90% corn rise
+only from 39.7% at 20 m to 40.9% at 10 m, against 42.1% set by how much of the
+county is corn at all. Across the twenty counties the 10 m map does not raise
+purity either; it lowers it slightly, 34.8% to 34.4%, because a 10 m mask in
+the Cropland Data Layer's projection does not align with a 10 m Sentinel-2
+pixel, so resampling mixes at every boundary rather than only at field edges.
+Iowa corn fields are far larger than 30 m, and a 30 m map already traces them.
+
+**The mixed-pixel mechanism is real, and the magnitude is not.** The mask
+matters most where corn is scarce, exactly as the purity argument predicts.
+Across counties the size of the mask effect correlates with corn share at
+-0.89:
+
+| Counties by corn share | Mean corn share | Size of the mask effect on NDVI |
+|---|---|---|
+| Least corn | 0.22 | 0.0022 |
+| Middle | 0.38 | 0.0007 |
+| Most corn | 0.47 | 0.0002 |
+
+**In bushels, the prediction was half right.** Fifteen counties in one season
+cannot score two feature sets against yields, so each feature set was instead
+put through the same model, trained on 20 m Sentinel-2 from 2017 to 2023, to
+see how far its predictions move. Finer imagery moved them by 0.1 bushels on
+average. The finer mask moved them by 1.2, with one county moving 7.8, far more
+than an NDVI shift of 0.0009 suggests. The sign gives it away: NDVI falls
+slightly under the 10 m mask while predictions rise, so this is a gradient
+boosting model crossing split thresholds rather than responding to a signal.
+A tree is a step function, and tiny feature perturbations can move it
+discontinuously. That is a caution about the model, not evidence for the mask.
+
+**What this adds.** The one part of the resolution argument the 20 m comparison
+could not test now has an answer: a 30 m crop mask is already enough at county
+scale, and a 10 m one changes neither the signal nor, in any systematic way,
+the prediction. The limits are that this is one season and twenty counties,
+Iowa fields are unusually large and regular, and the compositing difference
+with MODIS is untouched.
 
 ---
 
@@ -845,15 +900,6 @@ Kept here because each one changed a number.
 ---
 
 ## Possible further work
-
-### Sentinel-2 at 10 m, with the 10 m corn map
-
-USDA moved the Cropland Data Layer to 10 m from 2024, and Source Cooperative
-hosts it. Reading Sentinel-2 at its native 10 m for 2024 with the 10 m mask would
-test the one part of the purity argument the 20 m comparison could not: sharper
-crop boundaries. On the measured connection it would take about four times as
-long as 20 m for the same counties, so a subset of counties is the realistic
-version.
 
 ### Sentinel-2 composited like MODIS
 
@@ -976,6 +1022,10 @@ For the Sentinel-2 comparison:
 | `python src/17_extract_s2.py` | Sentinel-2 NDVI at 20 m, every Iowa county and window, 2017 to 2024 | about 4.5 days |
 | `python src/17d_probe_outlier.py`, `python src/17e_repair_offset.py` | Diagnose and repair the mislabelled 2021 batch (only for output made before the fix) | minutes |
 | `python src/18_compare_s2.py` | Sentinel-2 against MODIS on identical rows, features and folds | about 2 minutes |
+| `python src/23a_probe_s2_10m.py` | Time a 10 m read, measure purity, pick 20 counties | minutes |
+| `python src/23b_export_corn10.py` (cdl environment) | The 10 m corn map for those counties, 2024 | minutes |
+| `python src/23_extract_s2_10m.py` | Sentinel-2 at 10 m with both masks, 2024 | about 5 hours |
+| `python src/24_compare_10m.py` | Separate the imagery and mask effects, and what they do to a prediction | under a minute |
 
 17 saves after every county and resumes where it stopped.
 
