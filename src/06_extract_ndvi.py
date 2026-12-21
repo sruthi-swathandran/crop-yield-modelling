@@ -56,6 +56,17 @@ import pystac_client
 import rioxarray  # noqa: F401
 
 from runlog import tee_to
+from rasterio.errors import WindowError
+from rioxarray.exceptions import NoDataInBounds, OneDimensionalRaster
+
+# The clip calls below raise NoDataInBounds when a county's geometry does
+# not overlap the raster at all, and OneDimensionalRaster when the overlap
+# is a sliver under one pixel wide. Both mean "this tile does not cover
+# this county", which is an answer. Everything else, a truncated download,
+# an expired token, a memory error, must not be mistaken for one: on an
+# unattended run a swallowed failure becomes a silently missing
+# county-date that later interpolation quietly fills.
+
 
 ROOT = Path(__file__).resolve().parent.parent
 COUNTIES = ROOT / "data" / "counties.gpkg"
@@ -192,7 +203,7 @@ def run_year(cat, counties, year):
             try:
                 shp = (sample.rio.clip_box(minx, miny, maxx, maxy)
                        .rio.clip(g.geometry, g.crs, drop=True)).shape
-            except Exception:
+            except (NoDataInBounds, OneDimensionalRaster, WindowError):
                 continue
             if shp == want:
                 assigned.setdefault(key, []).append((row.fips, g))
@@ -240,7 +251,7 @@ def run_year(cat, counties, year):
                             .rio.clip(g.geometry, g.crs, drop=True)) * NDVI_SCALE
                     rel = (rel_tile.rio.clip_box(minx, miny, maxx, maxy)
                            .rio.clip(g.geometry, g.crs, drop=True))
-                except Exception:
+                except (NoDataInBounds, OneDimensionalRaster, WindowError):
                     continue
 
                 frac = masks[fips]

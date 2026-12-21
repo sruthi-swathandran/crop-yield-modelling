@@ -61,6 +61,12 @@ from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
 
 from runlog import tee_to
+from rasterio.errors import WindowError
+from rioxarray.exceptions import NoDataInBounds, OneDimensionalRaster
+
+# Geometry that does not overlap usable raster: an answer, not a fault.
+OUT_OF_BOUNDS = (NoDataInBounds, OneDimensionalRaster, WindowError)
+
 
 m17 = importlib.import_module("17_extract_s2")
 
@@ -103,7 +109,7 @@ def county_on_date(scenes, geom, masks, totals):
         try:
             b = read_scene_10m(s.item, geom)
         except Exception as e:                       # noqa: BLE001
-            if type(e).__name__ != "NoDataInBounds":
+            if not isinstance(e, OUT_OF_BOUNDS):
                 print(f"      skipping {s.item.id}: {type(e).__name__}", flush=True)
             continue
         used += 1

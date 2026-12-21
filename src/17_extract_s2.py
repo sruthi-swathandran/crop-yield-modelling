@@ -83,6 +83,12 @@ from rasterio.features import geometry_mask
 from shapely.geometry import shape
 
 from runlog import tee_to
+from rasterio.errors import WindowError
+from rioxarray.exceptions import NoDataInBounds, OneDimensionalRaster
+
+# Geometry that does not overlap usable raster: an answer, not a fault.
+OUT_OF_BOUNDS = (NoDataInBounds, OneDimensionalRaster, WindowError)
+
 
 ROOT = Path(__file__).resolve().parent.parent
 COUNTIES = ROOT / "data" / "counties.gpkg"
@@ -104,7 +110,7 @@ def with_retries(fn, *args, tries=5, label=""):
         try:
             return fn(*args)
         except Exception as e:                       # noqa: BLE001
-            if attempt == tries or type(e).__name__ == "NoDataInBounds":
+            if attempt == tries or isinstance(e, OUT_OF_BOUNDS):
                 raise
             print(f"      {label} read failed ({type(e).__name__}), retry "
                   f"{attempt}/{tries - 1}", flush=True)
@@ -193,7 +199,7 @@ def county_on_date(scenes, geom, corn30, corn_total):
         try:
             b = read_scene(s.item, geom)
         except Exception as e:                       # noqa: BLE001
-            if type(e).__name__ != "NoDataInBounds":
+            if not isinstance(e, OUT_OF_BOUNDS):
                 SKIPPED.append(s.item.id)
                 print(f"      skipping {s.item.id}: unreadable after retries "
                       f"({type(e).__name__}); the next date is tried instead", flush=True)

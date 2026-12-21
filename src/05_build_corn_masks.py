@@ -65,6 +65,17 @@ import pystac_client
 import rioxarray  # noqa: F401
 from rasterio.enums import Resampling
 from shapely.geometry import box, shape
+from rasterio.errors import WindowError
+from rioxarray.exceptions import NoDataInBounds, OneDimensionalRaster
+
+# The clip calls below raise NoDataInBounds when a county's geometry does
+# not overlap the raster at all, and OneDimensionalRaster when the overlap
+# is a sliver under one pixel wide. Both mean "this tile does not cover
+# this county", which is an answer. Everything else, a truncated download,
+# an expired token, a memory error, must not be mistaken for one: on an
+# unattended run a swallowed failure becomes a silently missing
+# county-date that later interpolation quietly fills.
+
 
 ROOT = Path(__file__).resolve().parent.parent
 COUNTIES = ROOT / "data" / "counties.gpkg"
@@ -138,7 +149,7 @@ def template_for(grids, geom):
         try:
             sub = arr.rio.clip_box(minx, miny, maxx, maxy)
             clipped = sub.rio.clip(g.geometry, g.crs, drop=True)
-        except Exception:
+        except (NoDataInBounds, OneDimensionalRaster, WindowError):
             continue
         if clipped.size and bool(np.isfinite(clipped).any()):
             return clipped
@@ -201,7 +212,7 @@ def run_year(cat, counties, year):
                 # than the whole 3000 x 3000 tile.
                 sub = arr.rio.clip_box(minx, miny, maxx, maxy)
                 clipped = sub.rio.clip(g.geometry, g.crs, drop=True).load()
-            except Exception:
+            except (NoDataInBounds, OneDimensionalRaster, WindowError):
                 continue                    # footprint touches, raster does not
             parts.append(clipped)
 

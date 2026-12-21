@@ -84,6 +84,21 @@ from rasterio.enums import Resampling
 from shapely.geometry import box, shape
 
 from runlog import tee_to
+from rasterio.errors import WindowError
+from rioxarray.exceptions import NoDataInBounds, OneDimensionalRaster
+
+# Geometry that does not overlap usable raster: an answer, not a fault.
+OUT_OF_BOUNDS = (NoDataInBounds, OneDimensionalRaster, WindowError)
+
+
+# The clip calls below raise NoDataInBounds when a county's geometry does
+# not overlap the raster at all, and OneDimensionalRaster when the overlap
+# is a sliver under one pixel wide. Both mean "this tile does not cover
+# this county", which is an answer. Everything else, a truncated download,
+# an expired token, a memory error, must not be mistaken for one: on an
+# unattended run a swallowed failure becomes a silently missing
+# county-date that later interpolation quietly fills.
+
 
 m05 = importlib.import_module("05_build_corn_masks")
 
@@ -125,7 +140,7 @@ def with_retries(fn, *args, tries=4, label=""):
             # A tile footprint that touches the county while the raster
             # does not is an answer, not a network fault. Retrying it
             # three times cost the first run 30 seconds per such county.
-            if attempt == tries or type(e).__name__ == "NoDataInBounds":
+            if attempt == tries or isinstance(e, OUT_OF_BOUNDS):
                 raise
             print(f"    {label} read failed ({type(e).__name__}), retry "
                   f"{attempt}/{tries - 1}", flush=True)
@@ -158,7 +173,7 @@ def template_and_tile(grids, geom):
             continue
         try:
             c = arr.rio.clip_box(minx, miny, maxx, maxy).rio.clip(g.geometry, g.crs, drop=True)
-        except Exception:
+        except (NoDataInBounds, OneDimensionalRaster, WindowError):
             continue
         if c.size and bool(np.isfinite(c).any()):
             return key, c
@@ -188,7 +203,7 @@ def read_cdl(fp, geom, label):
             return sub.rio.clip(g.geometry, g.crs, drop=True).load()
         try:
             parts.append(with_retries(read, it.assets["cropland"].href, label=label))
-        except Exception:
+        except (NoDataInBounds, OneDimensionalRaster, WindowError):
             continue                           # footprint touches, raster does not
     if not parts:
         return None
