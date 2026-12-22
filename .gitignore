@@ -31,3 +31,4 @@ models/
 Thumbs.db
 .DS_Store
 logs/ 
+Review*.docx
