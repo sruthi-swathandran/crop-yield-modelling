@@ -93,3 +93,8 @@ takes days, most of it downloading imagery, and needs a free NASS API key. The
 | `docs/` | The interactive map |
 | `app/` | A Streamlit version of the map |
 | `tests/` | Tests for the fold generators, features and scoring |
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The source data keep the terms of
+the agencies that publish them.
