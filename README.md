@@ -96,6 +96,11 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     irrigated share went with 7.3 [5.5, 8.1] bushels more underestimation.
     That accounts for about a third of the gap between western and eastern
     Nebraska.
+15. **Adding each county's irrigated share cut the error in places the model had
+    never seen.** With a year and a state held out it fell from 22.0 to 19.7, a
+    gain of 2.3 [1.8, 3.0]. I had predicted little or no gain in Nebraska there;
+    it was 6.7 [5.3, 8.4]. Longitude in its place made things worse, so location
+    alone does not explain it.
 
 Each is set out with its evidence below.
 
@@ -946,8 +951,53 @@ by irrigated share:
 | Most irrigated | 90% | 8% | 42% |
 
 In the most irrigated third nearly every miss was a yield above the interval.
-Irrigated share is not among the model's features, and adding it is the obvious
-next test.
+Irrigated share is not among the features of the model tested here. The next
+section adds it.
+
+### Telling the model about irrigation
+
+`29_irrigation_feature.py` gives gradient boosting one extra number per county,
+the irrigated share of its corn from the 2007 census (2012 or 2017 where 2007
+was withheld). Two controls run beside it: the same shares dealt out to the
+wrong counties, which shows what adding any column does, and longitude, which
+shows what knowing a county's location does.
+
+Change in RMSE against the model without the extra column, negative is better:
+
+| Held out | RMSE without | Irrigated share | Shuffled shares | Longitude |
+|---|---|---|---|---|
+| Random folds | 14.8 | -1.2 [-1.8, -0.7] | -0.1 | -1.3 [-1.5, -1.0] |
+| Unseen year | 19.1 | -1.6 [-2.7, -0.9] | -0.3 | -0.7 [-1.0, -0.4] |
+| District and neighbours | 19.6 | -2.8 [-4.1, -1.9] | -0.0 | +0.2 [-0.1, +0.4] |
+| Unseen state | 20.4 | -2.9 [-4.2, -2.0] | -0.1 | +0.7 [+0.5, +1.0] |
+| Unseen year and state | 22.0 | -2.3 [-3.0, -1.8] | -0.1 | +0.9 [+0.6, +1.2] |
+
+**A random split could not tell the two apart.** On random folds
+longitude looks as good as irrigation. In an unseen state longitude makes the
+model worse and irrigation gives its largest gain.
+
+**One prediction was wrong.** Only 21 counties outside Nebraska are more than 30%
+irrigated, so I expected the model to learn too little from them to help in
+Nebraska when the state was held out. Its error there fell by 9.0 [6.5, 11.9]
+with the state held out, and by 6.7 [5.3, 8.4] with the year held out as well.
+
+**The gain is not only Nebraska or only 2012.** With a year and a state held out,
+the error fell in all 14 seasons, and leaving out 2012 it fell from 20.8 to 18.8.
+South Dakota gained nearly as much as Nebraska (27.0 to 21.0), and Iowa gained
+nothing. Without the share, the model overestimated South Dakota by 17 bushels
+and underestimated Nebraska by 15; with it, by 9 and 8. One reading is that the
+model had been averaging irrigated and dryland corn that look alike from above,
+and the share lets it tell them apart. That was not tested directly.
+
+**What it does not fix.** Western Nebraska in 2012 was still underestimated by 48
+bushels with a year and a state held out, against 58 before. The gap between
+random folds and the strict scheme also remains: 13.6 against 19.7.
+
+Shuffled shares moved the error by up to 0.4 bushels, sometimes with an interval
+that excluded zero, so differences of that size should not be read as real. The
+breakdown by state and season was added after seeing the main result. Every
+other result in this README uses the model without irrigated share, and the
+share has not been tried with ridge regression or on 2022 to 2024.
 
 The brackets resample 14 seasons, which is few, and they do not carry the
 uncertainty from having only eight states. The calibration seasons were drawn
@@ -1088,6 +1138,7 @@ NASS_API_KEY=your_key_here
 | `26_prediction_intervals.py` | Quantile gradient boosting, and how often its 80% interval is right | about 5 minutes |
 | `27_conformal_intervals.py` | The same intervals after conformal calibration, on random rows and on whole seasons | about 6 minutes |
 | `28_irrigation.py` | Irrigated share from the Census of Agriculture against the 2012 Nebraska errors and interval coverage | about 9 minutes, or seconds with `--analyse` |
+| `29_irrigation_feature.py` | Gradient boosting with irrigated share, and two controls | about 9 minutes |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
 ### Tests

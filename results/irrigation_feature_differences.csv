@@ -1,0 +1,61 @@
+scheme,place,comparison,difference,lo95,hi95,clear
+random,all counties,irrigated share minus baseline,-1.2159761919208165,-1.8375418593300208,-0.7380653717409122,yes
+random,all counties,shuffled share minus baseline,-0.08383500623095408,-0.1422681153717241,-0.026756688031717327,yes
+random,all counties,longitude minus baseline,-1.255852548698579,-1.461430126299782,-1.0423165400469154,yes
+random,all counties,irrigated share minus longitude,0.03987635677776247,-0.44445280884224925,0.4237173206301936,no
+random,Nebraska,irrigated share minus baseline,-3.632508079828547,-5.506741849667899,-1.878722505613495,yes
+random,Nebraska,shuffled share minus baseline,0.04695227619003717,-0.12898968328708965,0.20494628803640433,no
+random,Nebraska,longitude minus baseline,-2.596633589545048,-3.278529494307577,-1.907530704162671,yes
+random,Nebraska,irrigated share minus longitude,-1.0358744902834989,-2.7042972442926905,0.4395818293024798,no
+random,outside Nebraska,irrigated share minus baseline,-0.8567996536939315,-1.3194228062749676,-0.4932304589736218,yes
+random,outside Nebraska,shuffled share minus baseline,-0.10529845584180464,-0.16584273225360793,-0.0407059023050308,yes
+random,outside Nebraska,longitude minus baseline,-1.0481918531854255,-1.2232502693275846,-0.8627391502407479,yes
+random,outside Nebraska,irrigated share minus longitude,0.191392199491494,-0.15347525998528452,0.4747642012593389,no
+year,all counties,irrigated share minus baseline,-1.6425567707256015,-2.6762259891947693,-0.8965752430478758,yes
+year,all counties,shuffled share minus baseline,-0.3217415518184801,-0.4888615724457529,-0.19040401153191291,yes
+year,all counties,longitude minus baseline,-0.7087392518913767,-1.0128724688030282,-0.4243446291006617,yes
+year,all counties,irrigated share minus longitude,-0.9338175188342248,-2.1229183998552705,-0.04102533345016541,yes
+year,Nebraska,irrigated share minus baseline,-3.8729439865640742,-5.860062875119136,-1.6311491452338904,yes
+year,Nebraska,shuffled share minus baseline,-0.3731740353689865,-0.5967643435864379,-0.20423849381658438,yes
+year,Nebraska,longitude minus baseline,-1.945258230321798,-3.414939482977472,-0.8099957580277599,yes
+year,Nebraska,irrigated share minus longitude,-1.9276857562422762,-4.253199570359681,0.4562555465432402,no
+year,outside Nebraska,irrigated share minus baseline,-1.321017015575876,-2.3394839991042597,-0.5827144639269451,yes
+year,outside Nebraska,shuffled share minus baseline,-0.3138895538886288,-0.5129458372603987,-0.16338026262811323,yes
+year,outside Nebraska,longitude minus baseline,-0.5248147232184373,-0.8166868743726721,-0.23779665817552545,yes
+year,outside Nebraska,irrigated share minus longitude,-0.7962022923574388,-1.8682039005029085,-0.023879430627621063,yes
+region_buffer,all counties,irrigated share minus baseline,-2.795844740392571,-4.1017146028341225,-1.9009891472531775,yes
+region_buffer,all counties,shuffled share minus baseline,-0.015226441198830543,-0.10355213208059126,0.08021365172539643,no
+region_buffer,all counties,longitude minus baseline,0.15922244105072636,-0.08250620553604539,0.40260793927571203,no
+region_buffer,all counties,irrigated share minus longitude,-2.9550671814432974,-4.188013947474166,-2.040890000597353,yes
+region_buffer,Nebraska,irrigated share minus baseline,-10.377246103955919,-13.525746133702846,-7.446899323593166,yes
+region_buffer,Nebraska,shuffled share minus baseline,0.16094360370859917,0.014575087747175797,0.3489658789864225,yes
+region_buffer,Nebraska,longitude minus baseline,1.502302857296666,0.9946937721906152,2.0000856601873296,yes
+region_buffer,Nebraska,irrigated share minus longitude,-11.879548961252585,-14.780924368872448,-8.936047085768399,yes
+region_buffer,outside Nebraska,irrigated share minus baseline,-1.449300026755438,-2.4233141821890785,-0.7828247579475176,yes
+region_buffer,outside Nebraska,shuffled share minus baseline,-0.05334374343097892,-0.14485305184367175,0.04272073204056108,no
+region_buffer,outside Nebraska,longitude minus baseline,-0.13504574498083954,-0.34729644520631425,0.09709540430480029,no
+region_buffer,outside Nebraska,irrigated share minus longitude,-1.3142542817745984,-2.192964446517465,-0.6757681655959363,yes
+state,all counties,irrigated share minus baseline,-2.921863113550838,-4.2072934825511075,-2.0476532574552233,yes
+state,all counties,shuffled share minus baseline,-0.11361254605047932,-0.2025691569239468,-0.02434343123888425,yes
+state,all counties,longitude minus baseline,0.728396429021025,0.5111983153524886,0.9527925981168673,yes
+state,all counties,irrigated share minus longitude,-3.650259542571863,-4.905268576498608,-2.8050367138439727,yes
+state,Nebraska,irrigated share minus baseline,-8.978684714297938,-11.863078090666814,-6.453961112411974,yes
+state,Nebraska,shuffled share minus baseline,0.34152962141531873,0.19429495227621363,0.46942444974539344,yes
+state,Nebraska,longitude minus baseline,2.603458141639038,2.1085332868802316,3.1399602008538,yes
+state,Nebraska,irrigated share minus longitude,-11.582142855936976,-14.40869052864011,-8.978771042659162,yes
+state,outside Nebraska,irrigated share minus baseline,-1.7729423845583234,-2.723432878403494,-1.089723184073842,yes
+state,outside Nebraska,shuffled share minus baseline,-0.21642606756003957,-0.3473356687839269,-0.09485337958753058,yes
+state,outside Nebraska,longitude minus baseline,0.315821999144557,0.11551167201615709,0.5159777038003017,yes
+state,outside Nebraska,irrigated share minus longitude,-2.0887643837028804,-3.0199266742373236,-1.4381498325530926,yes
+both_state,all counties,irrigated share minus baseline,-2.338485309878344,-3.0266913453416318,-1.795186930189678,yes
+both_state,all counties,shuffled share minus baseline,-0.11238347615066147,-0.31025001737782654,0.036435500089281536,no
+both_state,all counties,longitude minus baseline,0.8912964919261661,0.5848392015265322,1.2371711708091582,yes
+both_state,all counties,irrigated share minus longitude,-3.22978180180451,-3.7961181125615635,-2.6960249751507908,yes
+both_state,Nebraska,irrigated share minus baseline,-6.700036970344097,-8.378981661914482,-5.341741075678585,yes
+both_state,Nebraska,shuffled share minus baseline,0.3138873774318576,-0.003974222890464851,0.5898958416911575,no
+both_state,Nebraska,longitude minus baseline,2.809476117033938,1.9537035188471454,3.475121234789592,yes
+both_state,Nebraska,irrigated share minus longitude,-9.509513087378036,-11.568354608827873,-7.479228771858425,yes
+both_state,outside Nebraska,irrigated share minus baseline,-1.55339906530509,-2.3649633950403395,-0.8965583302112947,yes
+both_state,outside Nebraska,shuffled share minus baseline,-0.19914266894584642,-0.47939959749765493,-0.00219454669624411,yes
+both_state,outside Nebraska,longitude minus baseline,0.5048567878740577,0.1433148641965727,0.8709261647329747,yes
+both_state,outside Nebraska,irrigated share minus longitude,-2.0582558531791477,-2.5932183544650957,-1.5344821305875658,yes
