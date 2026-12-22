@@ -81,8 +81,15 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     USDA publishes the crop map at 10 m, sharpening the imagery changed county
     NDVI by 0.0000 and sharpening the mask by -0.0009. A 30 m mask already
     traces Iowa corn fields, which are far larger than 30 m. The mixed-pixel
-    mechanism does show up, with the mask effect four times larger in the
-    counties with least corn, but it is negligible everywhere.
+    mechanism does show up, with a mask effect of 0.0022 in the counties with
+    least corn against 0.0002 in those with most, but it is negligible
+    everywhere.
+13. **An 80% prediction interval covered 56% of counties in an unseen year and
+    state.** Quantile gradient boosting was overconfident even on random folds
+    (70%). Conformal calibration on random rows fixed the random folds (80%)
+    and left the strict scheme at 67%. Calibrating on whole held-back seasons
+    raised that to 74.5% [70.4, 78.6], still short, with intervals half as wide
+    again as the originals.
 
 Each is set out with its evidence below.
 
@@ -628,7 +635,7 @@ and 9%. Every conclusion below, including the detrending result and the
 Sentinel-2 comparison that leans on 2024, holds on a constant population.
 
 **Detrending decides the future.** Inside the record it made no measurable
-difference. Here the raw model is 4.9 [2.9, 7.0] worse, and 6.4 [4.3, 8.4] on
+difference. Here the raw model is 4.9 [2.9, 7.0] worse, and 6.8 [4.7, 8.9] on
 the common 410, and its error grows each year as yields keep rising past
 anything it was trained on:
 
@@ -689,8 +696,7 @@ on the other.
 [0.0006, 0.0025], against 0.0023 [0.0011, 0.0050] for corn peak NDVI, both with
 intervals from resampling years. The difference is 0.0010 [-0.0002, 0.0026],
 from one year resample used for both series, since the two move together from
-year to year (correlation 0.88); subtracting two independent resamples would
-give an interval 60% wider. The figures are in
+year to year (correlation 0.88). The figures are in
 `results/drift_trend_comparison.csv`.
 
 That interval does not show the two trends are equal. It allows the forest
@@ -839,6 +845,60 @@ the prediction. The limits are that this is one season and twenty counties,
 Iowa fields are unusually large and regular, and the compositing difference
 with MODIS is untouched.
 
+### How honest are the prediction intervals?
+
+A yield forecast is more useful with a range attached, so
+`26_prediction_intervals.py` fits gradient boosting to the 10th and 90th
+percentiles, which should bracket 80% of held-out counties.
+`27_conformal_intervals.py` then applies conformalised quantile regression
+(Romano et al. 2019): hold back part of the training data, measure how far the
+truth falls outside the interval there, and widen by that amount. It was run
+with two kinds of held-back data, a random quarter of the training rows and
+three whole training seasons.
+
+Share of held-out counties inside a nominal 80% interval:
+
+| Held out | Raw quantiles | Calibrated on random rows | Calibrated on whole seasons |
+|---|---|---|---|
+| Random folds | 69.5% [67.3, 71.8] | 80.0% [78.3, 82.0] | 87.0% [84.8, 89.0] |
+| Unseen year | 61.7% [56.3, 66.7] | 72.0% [66.6, 77.0] | 80.5% [74.2, 85.4] |
+| Unseen state | 60.8% [58.4, 63.4] | 71.7% [69.1, 74.7] | 79.2% [76.4, 82.1] |
+| Unseen year and state | 56.0% [51.5, 60.3] | 66.9% [62.1, 71.5] | 74.5% [70.4, 78.6] |
+
+Mean width, in bushels:
+
+| Held out | Raw quantiles | Calibrated on random rows | Calibrated on whole seasons |
+|---|---|---|---|
+| Random folds | 31.6 | 39.0 | 46.3 |
+| Unseen year | 32.9 | 39.8 | 50.1 |
+| Unseen state | 31.0 | 38.4 | 48.4 |
+| Unseen year and state | 31.7 | 38.8 | 48.5 |
+
+**The conformal guarantee held where its assumption did.** It requires the
+calibration and test rows to be exchangeable. Random folds satisfy that, and
+random calibration landed on 80.0%. An unseen year or state does not, and the
+same method fell 8 to 13 points short. A random split therefore flatters the
+uncertainty as well as the error: judged on random folds alone, these intervals
+would have looked correctly calibrated.
+
+**Calibrating on whole seasons recovered most of the gap.** It gained 7.7 points
+[6.3, 9.5] over random calibration with a year and a state held out. This was
+predicted before the run, as was the remaining shortfall. One result was not:
+coverage of an unseen state also reached about 80%, although the calibration
+seasons contain nothing from that state. Season calibration widens every
+interval, to the point of covering too much on random folds (87%), so reaching
+80% for an unseen state may owe more to that extra width than to having measured
+the right thing.
+
+**An average hides the hard cases.** With whole-season calibration and a year
+and a state held out, coverage ran from 64% in 2012, 2009 and 2020 to 86% in
+2013, and from 61% in Nebraska to 92% in Ohio. The model did widen its interval
+for 2012, to 67 bushels, and still missed more than a third of counties.
+
+The brackets resample 14 seasons, which is few, and they do not carry the
+uncertainty from having only eight states. The calibration seasons were drawn
+once per fold, so a different draw would move these figures somewhat.
+
 ---
 
 ## Corrections made along the way
@@ -971,6 +1031,8 @@ NASS_API_KEY=your_key_here
 | `21_inseason_lagmask.py` | In-season test with last year's corn map against this year's | a few minutes |
 | `25_spatial_uncertainty.py` | Intervals carrying spatial as well as seasonal uncertainty | under a minute |
 | `15_out_of_time.py --common-counties` | The same out-of-time test on the 410 counties published in all three seasons | seconds |
+| `26_prediction_intervals.py` | Quantile gradient boosting, and how often its 80% interval is right | about 5 minutes |
+| `27_conformal_intervals.py` | The same intervals after conformal calibration, on random rows and on whole seasons | about 6 minutes |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
 ### Tests
@@ -1049,6 +1111,8 @@ script prints progress and writes a log to `logs/`.
 - Roberts, D.R. et al. (2017). Cross-validation strategies for data with
   temporal, spatial, hierarchical, or phylogenetic structure. *Ecography* 40,
   913 to 929.
+- Romano, Y., Patterson, E. and Candès, E. (2019). Conformalized quantile
+  regression. *Advances in Neural Information Processing Systems* 32.
 - Ruiz, A. et al. (2023). Harvest index has increased over the last 50 years of
   maize breeding. *Field Crops Research*.
 - Sellers, P.J., Los, S.O., Tucker, C.J., Justice, C.O., Dazlich, D.A., Collatz,
