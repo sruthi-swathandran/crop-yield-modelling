@@ -90,6 +90,12 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     and left the strict scheme at 67%. Calibrating on whole held-back seasons
     raised that to 74.5% [70.4, 78.6], still short, with intervals half as wide
     again as the originals.
+14. **Irrigation explains part of the model's failure in Nebraska in 2012.** In
+    counties reporting both, non-irrigated corn lost 62% of its yield and
+    irrigated corn lost none. Within the same district, every 10 points of
+    irrigated share went with 7.3 [5.5, 8.1] bushels more underestimation.
+    That accounts for about a third of the gap between western and eastern
+    Nebraska.
 
 Each is set out with its evidence below.
 
@@ -130,6 +136,7 @@ The in-season test below asks what is known earlier.
 | Source | What | Period |
 |---|---|---|
 | USDA NASS Quick Stats | County corn grain yields, bushels per acre | 2008 to 2024 |
+| USDA NASS Quick Stats, Census of Agriculture | Irrigated and total corn for grain, acres harvested by county | 2007, 2012, 2017 |
 | USDA Cropland Data Layer, via the Planetary Computer | Annual corn mask, 30 m | 2008 to 2021 |
 | USDA Cropland Data Layer, via Source Cooperative | Annual corn mask, 30 m | 2022 to 2024 |
 | MODIS MOD13Q1 (Terra) | NDVI, 250 m, 16-day composites | 2008 to 2024 |
@@ -399,11 +406,45 @@ spread across places in 2012 rather than uncertainty about droughts in general.
 
 The map shows the overestimate is not uniform. Indiana, South Dakota and
 Illinois are overestimated by 29 to 37 bushels on average. Nebraska west
-of 99°W is the opposite: 32 counties underestimated by 58 on average. Much of
-Nebraska's corn is irrigated, which would keep yields up while the surrounding
-landscape browned, and a model trained without Nebraska has seen little of
-that. That explanation is a hypothesis; irrigated area per county has not been
-added to test it.
+of 99°W is the opposite: 32 counties underestimated by 58 on average.
+
+**Irrigation explains part of that.** Much of Nebraska's corn is irrigated, and
+a model trained without Nebraska has seen little of it. `28_irrigation.py` tests
+the idea with the irrigated share of each county's corn from the 2007 Census of
+Agriculture, chosen because the drought itself distorts the 2012 census: failed
+dryland corn was never harvested for grain.
+
+The yields alone show the mechanism, with no model involved. In the 71 Nebraska
+counties reporting both:
+
+| Bushels per acre | 2008 to 2011 | 2012 | Change |
+|---|---|---|---|
+| Irrigated | 185.6 | 185.7 | 0% |
+| Non-irrigated | 121.8 | 46.0 | -62% |
+
+The model's errors follow the irrigated share. This is the change in error for
+every 10 points more irrigated, where negative means underestimated more:
+
+| Comparison, 85 Nebraska counties | 2012 error | 2012 error less the county's average in other seasons |
+|---|---|---|
+| All counties | -10.7 [-12.5, -7.0] | -7.1 [-8.0, -4.4] |
+| Within the same district | -7.3 [-8.1, -5.5] | -5.9 [-7.2, -2.9] |
+| Same district, longitude held constant | -5.9 [-8.9, -3.3] | -5.2 [-7.7, -2.1] |
+
+The second and third rows matter because Nebraska gets drier westward as
+irrigation rises (r = -0.62 with longitude), so the first row could be picking
+up location. The predictions for the first two rows were set down before the
+data were fetched; the third row was added afterwards as a harder check. The
+2012 and 2017 censuses give similar slopes. The model also underestimates
+irrigated counties in ordinary seasons, by 3.5 [1.7, 5.1] per 10 points, so part
+of this is a standing bias that the drought made worse.
+
+**It does not explain all of it.** Western counties were underestimated by 62
+bushels more than eastern ones and are 27 points more irrigated. At the
+within-district slope that accounts for 32% of the gap, and at the slope across
+all counties 46%. The rest is unexplained. Nebraska has only eight districts to
+resample, so these intervals are rough, and this is a comparison between
+counties, not an experiment.
 
 The light use efficiency model and both statistical models are indistinguishable
 here, and all of them overpredict the drought. The trend line alone overpredicts
@@ -895,6 +936,19 @@ and a state held out, coverage ran from 64% in 2012, 2009 and 2020 to 86% in
 2013, and from 61% in Nebraska to 92% in Ohio. The model did widen its interval
 for 2012, to 67 bushels, and still missed more than a third of counties.
 
+Nebraska's low coverage follows irrigation. Splitting its counties into thirds
+by irrigated share:
+
+| Nebraska counties | Mean irrigated share | Covered, 2012 | Covered, other seasons |
+|---|---|---|---|
+| Least irrigated | 25% | 57% | 82% |
+| Middle | 69% | 48% | 61% |
+| Most irrigated | 90% | 8% | 42% |
+
+In the most irrigated third nearly every miss was a yield above the interval.
+Irrigated share is not among the model's features, and adding it is the obvious
+next test.
+
 The brackets resample 14 seasons, which is few, and they do not carry the
 uncertainty from having only eight states. The calibration seasons were drawn
 once per fold, so a different draw would move these figures somewhat.
@@ -1033,6 +1087,7 @@ NASS_API_KEY=your_key_here
 | `15_out_of_time.py --common-counties` | The same out-of-time test on the 410 counties published in all three seasons | seconds |
 | `26_prediction_intervals.py` | Quantile gradient boosting, and how often its 80% interval is right | about 5 minutes |
 | `27_conformal_intervals.py` | The same intervals after conformal calibration, on random rows and on whole seasons | about 6 minutes |
+| `28_irrigation.py` | Irrigated share from the Census of Agriculture against the 2012 Nebraska errors and interval coverage | about 9 minutes, or seconds with `--analyse` |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
 ### Tests
