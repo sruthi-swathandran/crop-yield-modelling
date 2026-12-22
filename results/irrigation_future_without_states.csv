@@ -1,0 +1,7 @@
+scored,scheme,comparison,difference,lo95,hi95,clear
+none left out,future,gbm + share minus gbm,-0.9473055720392907,-1.6172420069173168,-0.32818001636421607,yes
+none left out,future_state,gbm + share minus gbm,-1.7523664285940512,-2.6753255286082767,-0.8903222747947395,yes
+without South Dakota,future,gbm + share minus gbm,-0.19564058746946955,-0.542150794226659,0.16961516374194854,no
+without South Dakota,future_state,gbm + share minus gbm,-0.5996362448818324,-1.1988334114779196,-0.017656216026955072,yes
+without South Dakota and Nebraska,future,gbm + share minus gbm,-0.1208212753878648,-0.3713678845884113,0.14263121747302002,no
+without South Dakota and Nebraska,future_state,gbm + share minus gbm,-0.20808026615573283,-0.6309539332442736,0.19420000221625433,no

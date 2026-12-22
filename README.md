@@ -34,7 +34,8 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
 3. **Under strict spatial holdouts, gradient boosting is no better than ridge
    regression.** Boosting wins clearly on random folds (by 3.4). When
    neighbouring districts, a whole state, or a year and a state together are
-   held out, the two are indistinguishable.
+   held out, the two are indistinguishable. That is with NDVI features alone;
+   finding 16 shows it changing once irrigation is added.
 4. **The light use efficiency model barely degrades when held out, but neither
    does any model with one or two parameters.** Its stability comes from having
    few parameters rather than from its physics, and it is less accurate than
@@ -101,6 +102,11 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     gain of 2.3 [1.8, 3.0]. I had predicted little or no gain in Nebraska there;
     it was 6.7 [5.3, 8.4]. Longitude in its place made things worse, so location
     alone does not explain it.
+16. **On 2022 to 2024 the gain from irrigated share was smaller, and most of it
+    came from South Dakota.** Error fell from 21.4 to 20.4, and from 23.9 to
+    22.1 with the state held out. Scored without South Dakota, the falls were
+    0.2 [-0.2, 0.5] and 0.6 [0.0, 1.2]. With the share in both models, boosting
+    beat ridge in every scheme, by 0.7 [0.1, 1.2] in the strictest.
 
 Each is set out with its evidence below.
 
@@ -337,7 +343,7 @@ produces the table from the saved predictions without refitting anything.
 |---|---|---|---|---|
 | Random | 14.8 | 18.2 | -3.4 [-4.2, -2.7] | yes |
 | District | 16.6 | 18.9 | -2.2 [-3.0, -1.5] | yes |
-| Year | 19.1 | 20.0 | -0.9 [-1.4, -0.3] | yes |
+| Year | 19.1 | 20.0 | -0.8 [-1.4, -0.3] | yes |
 | District and neighbours | 19.6 | 20.1 | -0.4 [-0.9, 0.1] | no |
 | State | 20.4 | 20.3 | +0.2 [-0.2, 0.6] | no |
 | Year and district | 20.1 | 20.4 | -0.3 [-0.9, 0.2] | no |
@@ -345,8 +351,9 @@ produces the table from the saved predictions without refitting anything.
 
 Gradient boosting's advantage over a linear model sits in the schemes where
 neighbouring counties leak. Where they are properly excluded, it disappears.
-The extra flexibility is mostly being spent on recognising places it has
-effectively already seen.
+With these NDVI features, the extra flexibility is mostly being spent on
+recognising places it has effectively already seen. Adding irrigated share
+changes that; see "Does the irrigation gain last?".
 
 ### Does the physical model transfer better?
 
@@ -995,9 +1002,54 @@ random folds and the strict scheme also remains: 13.6 against 19.7.
 
 Shuffled shares moved the error by up to 0.4 bushels, sometimes with an interval
 that excluded zero, so differences of that size should not be read as real. The
-breakdown by state and season was added after seeing the main result. Every
-other result in this README uses the model without irrigated share, and the
-share has not been tried with ridge regression or on 2022 to 2024.
+breakdown by state and season was added after seeing the main result. Outside
+this section and the next, every result in this README uses the model without
+irrigated share.
+
+### Does the irrigation gain last?
+
+`30_irrigation_future.py` puts the same column through the out-of-time test, and
+gives it to ridge regression as well.
+
+| RMSE, 2022 to 2024 | Without share | With share | Change |
+|---|---|---|---|
+| Boosting, every county | 21.4 | 20.4 | -0.9 [-1.6, -0.3] |
+| Boosting, state held out | 23.9 | 22.1 | -1.8 [-2.7, -0.9] |
+| Ridge, every county | 23.1 | 22.8 | -0.4 [-1.0, +0.2] |
+| Ridge, state held out | 24.3 | 23.7 | -0.6 [-1.3, +0.1] |
+
+These intervals resample districts within the three seasons, so they do not
+describe uncertainty about future seasons. The 410 counties published in all
+three seasons give nearly the same changes for boosting, -0.9 and -1.6.
+
+**South Dakota carries most of it.** Its error fell from 35.3 to 28.8, and from
+43.9 to 34.6 when it was held out. Leaving it out of the scoring, the change is
+-0.2 [-0.5, +0.2] for every county and -0.6 [-1.2, -0.0] with the state held
+out. Leaving out Nebraska too, neither is distinguishable from zero. Across
+every county the gain was also mostly 2022 (22.7 to 20.4); 2023 and 2024 moved
+by 0.2 or less. Inside the record the gain was spread across all 14 seasons, so
+the future test confirms it clearly only for South Dakota, which is mostly
+dryland and which the model had been overestimating.
+
+**It does not fix the overestimates.** With the share, 2022 and 2023 were still
+overestimated by 13 and 15 bushels.
+
+**Boosting against ridge changes.** With the share in both models, 2008 to 2021:
+
+| Held out | Boosting with share | Ridge with share | Difference | Without the share |
+|---|---|---|---|---|
+| Random folds | 13.6 | 17.5 | -3.9 [-4.8, -3.2] | -3.4 [-4.2, -2.7] |
+| Unseen year | 17.5 | 19.2 | -1.8 [-2.3, -1.2] | -0.8 [-1.4, -0.3] |
+| District and neighbours | 16.8 | 19.4 | -2.6 [-3.6, -1.8] | -0.4 [-0.9, +0.1] |
+| Unseen state | 17.5 | 19.0 | -1.5 [-2.3, -0.8] | +0.2 [-0.3, +0.6] |
+| Unseen year and state | 19.7 | 20.3 | -0.7 [-1.2, -0.1] | +0.5 [-0.1, +1.0] |
+
+This was predicted, on the reasoning that ridge can only add a fixed amount per
+point of irrigation while trees can read the same NDVI differently in irrigated
+and dryland counties. The result fits that but does not prove it, and a ridge
+model given interaction terms was not tried. The overall lead also hides states
+where ridge is better: on 2022 to 2024 with the state held out, ridge had the
+lower error in Iowa, Illinois, Indiana and Ohio, where little corn is irrigated.
 
 The brackets resample 14 seasons, which is few, and they do not carry the
 uncertainty from having only eight states. The calibration seasons were drawn
@@ -1139,6 +1191,7 @@ NASS_API_KEY=your_key_here
 | `27_conformal_intervals.py` | The same intervals after conformal calibration, on random rows and on whole seasons | about 6 minutes |
 | `28_irrigation.py` | Irrigated share from the Census of Agriculture against the 2012 Nebraska errors and interval coverage | about 9 minutes, or seconds with `--analyse` |
 | `29_irrigation_feature.py` | Gradient boosting with irrigated share, and two controls | about 9 minutes |
+| `30_irrigation_future.py` | Irrigated share on 2022 to 2024, and in ridge regression | about a minute |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
 ### Tests
