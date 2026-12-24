@@ -9,8 +9,8 @@ same models are scored under seven ways of holding data out, to separate what
 they learned from what they recognised.
 
 **[Explore the interactive map](https://sruthi-swathandran.github.io/crop-yield-modelling/)**
-of every county and season, or read the
-[full methods and all sixteen findings](METHODS.md).
+of every county and season, open the [Streamlit dashboard](https://corn-yield-explorer.streamlit.app),
+or read the [full methods and all sixteen findings](METHODS.md).
 
 ![Error by holdout scheme for gradient boosting, ridge regression and the light use efficiency model](figures/schemes.png)
 
@@ -91,7 +91,7 @@ takes days, most of it downloading imagery, and needs a free NASS API key. The
 | `results/` | The tables behind the numbers in both documents |
 | `figures/` | Charts drawn from those tables |
 | `docs/` | The interactive map |
-| `app/` | A Streamlit version of the map |
+| `app/` | The [Streamlit dashboard](https://corn-yield-explorer.streamlit.app) |
 | `tests/` | Tests for the fold generators, features and scoring |
 
 ## Licence

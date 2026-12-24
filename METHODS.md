@@ -1242,7 +1242,8 @@ than both in full, dropping the neighbour exclusion from `region_buffer`, and
 making the phenology rates count array positions instead of composite numbers.
 
 The interactive map is `docs/index.html`, served by GitHub Pages from `docs/`.
-The Streamlit app runs with `pip install -r app/requirements.txt` then
+The Streamlit app is live at
+<https://corn-yield-explorer.streamlit.app>. To run it locally, use `pip install -r app/requirements.txt` then
 `streamlit run app/streamlit_app.py`; it reads only committed files.
 
 For the out-of-time test, after the above:
