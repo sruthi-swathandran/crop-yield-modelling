@@ -85,7 +85,12 @@ def fetch_state(state: str) -> pd.DataFrame:
         "year__LE": YEAR_TO,
         "format": "JSON",
     }
-    r = requests.get(URL, params=params, timeout=120)
+    # requests puts the full address, key included, in its error messages,
+    # so only the kind of error is shown.
+    try:
+        r = requests.get(URL, params=params, timeout=120)
+    except requests.RequestException as e:
+        raise SystemExit(f"  {state}: request failed ({type(e).__name__})") from None
     if r.status_code != 200:
         print(f"  {state}: HTTP {r.status_code}  {r.text[:200]}")
         return pd.DataFrame()

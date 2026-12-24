@@ -32,3 +32,4 @@ Thumbs.db
 .DS_Store
 logs/ 
 Review*.docx
+*review*.md

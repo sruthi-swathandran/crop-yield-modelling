@@ -48,7 +48,11 @@ params = {
 }
 
 print("requesting ...")
-r = requests.get(URL, params=params, timeout=60)
+# requests puts the full address, key included, in its error messages.
+try:
+    r = requests.get(URL, params=params, timeout=60)
+except requests.RequestException as e:
+    raise SystemExit(f"request failed ({type(e).__name__})") from None
 print(f"status {r.status_code}")
 
 if r.status_code != 200:

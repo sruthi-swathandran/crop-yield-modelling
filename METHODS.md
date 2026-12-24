@@ -1,6 +1,6 @@
 # Methods and full results
 
-The long version of the [README](README.md): all sixteen findings, how each was
+The long version of the [README](README.md): all seventeen findings, how each was
 tested, what went wrong along the way, and how to rebuild everything.
 
 **Contents**
@@ -30,6 +30,7 @@ tested, what went wrong along the way, and how to rebuild everything.
   - [How honest are the prediction intervals?](#how-honest-are-the-prediction-intervals)
   - [Telling the model about irrigation](#telling-the-model-about-irrigation)
   - [Does the irrigation gain last?](#does-the-irrigation-gain-last)
+  - [What does the satellite add to a county's history?](#what-does-the-satellite-add-to-a-countys-history)
 - [Corrections made along the way](#corrections-made-along-the-way)
 - [Limits](#limits)
 - [Possible further work](#possible-further-work)
@@ -60,8 +61,8 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
 3. **Under strict spatial holdouts, gradient boosting is no better than ridge
    regression.** Boosting wins clearly on random folds (by 3.4). When
    neighbouring districts, a whole state, or a year and a state together are
-   held out, the two are indistinguishable. That is with NDVI features alone;
-   finding 16 shows it changing once irrigation is added.
+   held out, the two are indistinguishable. Finding 16 covers what changes once
+   irrigation is added.
 4. **The light use efficiency model barely degrades when held out, but neither
    does any model with one or two parameters.** Its stability comes from having
    few parameters rather than from its physics, and it is less accurate than
@@ -125,14 +126,19 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     Nebraska.
 15. **Adding each county's irrigated share cut the error in places the model had
     never seen.** With a year and a state held out it fell from 22.0 to 19.7, a
-    gain of 2.3 [1.8, 3.0]. I had predicted little or no gain in Nebraska there;
+    gain of 2.3 [0.6, 4.2] with seasons and states resampled. I had predicted little or no gain in Nebraska there;
     it was 6.7 [5.3, 8.4]. Longitude in its place made things worse, so location
     alone does not explain it.
 16. **On 2022 to 2024 the gain from irrigated share was smaller, and most of it
     came from South Dakota.** Error fell from 21.4 to 20.4, and from 23.9 to
     22.1 with the state held out. Scored without South Dakota, the falls were
     0.2 [-0.2, 0.5] and 0.6 [0.0, 1.2]. With the share in both models, boosting
-    beat ridge in every scheme, by 0.7 [0.1, 1.2] in the strictest.
+    beat ridge on random folds, unseen years and buffered districts. Its leads
+    with a state held out are not distinguishable from zero.
+17. **On 2022 to 2024 a county's own history did as well as the satellite model,
+    and averaging the two beat both.** History scored 20.7, the satellite 21.3
+    and the average 18.6. In the 2012 drought history alone missed by 59.6 and
+    the satellite by 29.4, so the satellite adds most when a season is unusual.
 
 Each is set out with its evidence below.
 
@@ -374,6 +380,9 @@ produces the table from the saved predictions without refitting anything.
 | State | 20.4 | 20.3 | +0.2 [-0.2, 0.6] | no |
 | Year and district | 20.1 | 20.4 | -0.3 [-0.9, 0.2] | no |
 | Year and state | 22.0 | 21.5 | +0.5 [-0.1, 1.0] | no |
+
+These intervals resample seasons. With states resampled as well, the lead for an
+unseen year no longer excludes zero (-0.8 [-2.0, +0.2]).
 
 Gradient boosting's advantage over a linear model sits in the schemes where
 neighbouring counties leak. Where they are properly excluded, it disappears.
@@ -987,6 +996,12 @@ In the most irrigated third nearly every miss was a yield above the interval.
 Irrigated share is not among the features of the model tested here. The next
 section adds it.
 
+**On 2022 to 2024** the same intervals, fitted on 2008 to 2021, covered 55% raw,
+66% calibrated on random rows and 71% calibrated on whole seasons. The last two are
+averages over ten calibration draws, and with whole seasons the draws ran from 64%
+to 79%. The misses are one-sided: 22.5% of yields fell below the interval and 6%
+above, because the model overestimated these seasons by 8.5 bushels.
+
 ### Telling the model about irrigation
 
 `29_irrigation_feature.py` gives gradient boosting one extra number per county,
@@ -1026,6 +1041,18 @@ and the share lets it tell them apart. That was not tested directly.
 bushels with a year and a state held out, against 58 before. The gap between
 random folds and the strict scheme also remains: 13.6 against 19.7.
 
+The intervals in the table above resample seasons only. With the eight states
+resampled as well they widen, and boosting's gain still excludes zero everywhere.
+Ridge's does not under any scheme:
+
+| Held out | Gain for boosting | Gain for ridge |
+|---|---|---|
+| Random folds | -1.2 [-2.5, -0.3] | -0.7 [-1.9, +0.2] |
+| Unseen year | -1.6 [-3.1, -0.5] | -0.7 [-1.8, +0.2] |
+| District and neighbours | -2.8 [-6.0, -0.5] | -0.6 [-1.7, +0.3] |
+| Unseen state | -2.9 [-5.9, -0.6] | -1.3 [-3.1, +0.1] |
+| Unseen year and state | -2.3 [-4.2, -0.6] | -1.2 [-2.7, +0.2] |
+
 Shuffled shares moved the error by up to 0.4 bushels, sometimes with an interval
 that excluded zero, so differences of that size should not be read as real. The
 breakdown by state and season was added after seeing the main result. Outside
@@ -1060,15 +1087,20 @@ dryland and which the model had been overestimating.
 **It does not fix the overestimates.** With the share, 2022 and 2023 were still
 overestimated by 13 and 15 bushels.
 
-**Boosting against ridge changes.** With the share in both models, 2008 to 2021:
+**Boosting against ridge changes, but less firmly than first reported.** With the
+share in both models, 2008 to 2021, resampling seasons and states:
 
 | Held out | Boosting with share | Ridge with share | Difference | Without the share |
 |---|---|---|---|---|
-| Random folds | 13.6 | 17.5 | -3.9 [-4.8, -3.2] | -3.4 [-4.2, -2.7] |
-| Unseen year | 17.5 | 19.2 | -1.8 [-2.3, -1.2] | -0.8 [-1.4, -0.3] |
-| District and neighbours | 16.8 | 19.4 | -2.6 [-3.6, -1.8] | -0.4 [-0.9, +0.1] |
-| Unseen state | 17.5 | 19.0 | -1.5 [-2.3, -0.8] | +0.2 [-0.3, +0.6] |
-| Unseen year and state | 19.7 | 20.3 | -0.7 [-1.2, -0.1] | +0.5 [-0.1, +1.0] |
+| Random folds | 13.6 | 17.5 | -3.9 [-5.4, -2.7] | -3.4 [-4.9, -2.1] |
+| Unseen year | 17.5 | 19.2 | -1.8 [-2.7, -0.8] | -0.8 [-2.0, +0.2] |
+| District and neighbours | 16.8 | 19.4 | -2.6 [-4.6, -0.8] | -0.4 [-1.9, +1.0] |
+| Unseen state | 17.5 | 19.0 | -1.5 [-2.9, +0.1] | +0.2 [-1.9, +2.1] |
+| Unseen year and state | 19.7 | 20.3 | -0.7 [-2.0, +0.8] | +0.5 [-1.2, +2.2] |
+
+Boosting leads clearly on random folds, unseen years and buffered districts. With a
+state held out, or a year and a state, the lead could be zero. An earlier version of
+this section resampled seasons only and claimed a lead in every scheme.
 
 This was predicted, on the reasoning that ridge can only add a fixed amount per
 point of irrigation while trees can read the same NDVI differently in irrigated
@@ -1081,6 +1113,52 @@ The brackets resample 14 seasons, which is few, and they do not carry the
 uncertainty from having only eight states. The calibration seasons were drawn
 once per fold, so a different draw would move these figures somewhat.
 
+### What does the satellite add to a county's history?
+
+An external review of this project pointed out that its models had only been
+compared with a trend line, which gives every county the same yield.
+`31_county_history.py` adds a fairer rival with no satellite data: the trend plus
+each county's own average distance from it over the training years. The reviewer
+had already estimated the result, so none of this was predicted in advance.
+
+| RMSE | County history | Satellite | Satellite and irrigation | Average of history and satellite |
+|---|---|---|---|---|
+| 2022 to 2024 | 20.7 | 21.3 | 20.4 | 18.6 |
+| Random folds | 24.8 | 14.8 | 13.6 | 17.1 |
+| Year held out | 25.1 | 19.1 | 17.5 | 19.9 |
+| Year held out, without 2012 | 19.8 | 18.0 | 16.9 | 16.9 |
+| 2012 only | 59.6 | 29.4 | 23.4 | 41.6 |
+
+**On 2022 to 2024 the satellite model did not beat county history.** The
+difference is +0.6 [-2.0, +3.1]. Their plain average was better than either, by 2.7
+[1.4, 3.9] against the satellite model and 2.1 [0.5, 3.5] against history. These
+intervals resample the eight states and say nothing about other seasons. History
+was better in Iowa, Illinois, Indiana, Missouri and South Dakota, and the
+satellite model in Nebraska, Minnesota and Ohio.
+
+**The satellite matters most when a season is unusual.** In 2012 history
+overestimated by 48 bushels, because nothing in a county's past says a drought is
+under way. The satellite model halved that error, and averaging history back in
+made it worse by 12.1 [4.8, 17.9]. The best mix therefore depends on the season,
+and choosing the weights was not tried.
+
+**Where a state or district is held out there is no history to use,** so this
+comparison does not apply to the scores for unseen places.
+
+**Forward only.** Holding out one year still trains on the years after it, which a
+forecaster would not have. Trained only on earlier years, 2014 to 2021:
+
+| RMSE | All eight seasons | Without 2014 |
+|---|---|---|
+| Satellite, one year held out | 17.7 | 17.6 |
+| Satellite, earlier years only | 20.2 | 18.6 |
+| County history, earlier years only | 25.6 | 20.5 |
+| Average, earlier years only | 20.8 | 17.2 |
+
+Much of the gap comes from 2014, whose model had six training seasons, one of them
+2012. The held-out-year scores elsewhere in this document are optimistic for a real
+forecast by 1 to 2.5 bushels on this evidence.
+
 ---
 
 ## Corrections made along the way
@@ -1091,6 +1169,12 @@ Kept here because each one changed a number.
   only in leap years. Left in, it would have added an extra value to every leap
   year's season integral, and 2012 is a leap year. Every year is now cut to the
   same fourteen composites.
+- **The missing baseline.** Until an external review, every model was compared with
+  a trend line and none with a county's own past yields. Adding that changed the
+  main claim about what the satellite contributes.
+- **The irrigation intervals.** First computed by resampling seasons only, which
+  made boosting's lead over ridge look clear in every scheme. Resampling states as
+  well removed that claim where a state is held out.
 - **The spatial holdout.** The first spatial test let neighbouring districts
   leak into training and produced a conclusion about space and time that a
   stronger test reversed.
@@ -1138,6 +1222,13 @@ Kept here because each one changed a number.
   change given how consistently each kind of tuning chose.
 - **Counties with published yields only.** NASS withholds county estimates where
   too few farms report, and those counties are not random.
+- **One MODIS tile per county.** Each county is read from the first tile that
+  matches it. 75 of 722 counties have more than 1% of their area outside any single
+  tile, and 31 have more than 25% (`06b_tile_coverage.py`), so their NDVI
+  describes only part of the county. The tile used was not recorded. Joining tiles
+  before clipping would fix it and means extracting those counties again.
+- **Weather was not tried as a model input.** Rain and temperature were downloaded
+  and used for checks only.
 
 ---
 
@@ -1218,6 +1309,8 @@ NASS_API_KEY=your_key_here
 | `28_irrigation.py` | Irrigated share from the Census of Agriculture against the 2012 Nebraska errors and interval coverage | about 9 minutes, or seconds with `--analyse` |
 | `29_irrigation_feature.py` | Gradient boosting with irrigated share, and two controls | about 9 minutes |
 | `30_irrigation_future.py` | Irrigated share on 2022 to 2024, and in ridge regression | about a minute |
+| `31_county_history.py` | County history as a baseline, forward-only scores, intervals on 2022 to 2024, irrigation with states resampled | about a minute |
+| `06b_tile_coverage.py` | Share of each county inside its best MODIS tile | seconds |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
 ### Tests
