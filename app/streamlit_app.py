@@ -132,7 +132,11 @@ with tab_county:
     fig.update_layout(height=380, template="plotly_dark", yaxis_title="bu/acre",
                       margin=dict(l=10, r=10, t=30, b=10))
     st.plotly_chart(fig, width="stretch")
-    yr = st.slider("NDVI curve for season", int(d.year.min()), int(d.year.max()), 2012)
+    # A list of the seasons this county has, not a slider: some counties
+    # lack 2012 or have a single season, and a slider raises on both.
+    seasons = [int(v) for v in d.year]
+    yr = st.selectbox("NDVI curve for season", seasons,
+                      index=int(np.argmin([abs(v - 2012) for v in seasons])))
     fig2 = go.Figure()
     m = C["modis"].get(f, {}).get(str(yr))
     s = C["s2"].get(f, {}).get(str(yr))
