@@ -1,6 +1,6 @@
 # Methods and full results
 
-The long version of the [README](README.md): all seventeen findings, how each was
+The long version of the [README](README.md): all eighteen findings, how each was
 tested, what went wrong along the way, and how to rebuild everything.
 
 **Contents**
@@ -31,6 +31,7 @@ tested, what went wrong along the way, and how to rebuild everything.
   - [Telling the model about irrigation](#telling-the-model-about-irrigation)
   - [Does the irrigation gain last?](#does-the-irrigation-gain-last)
   - [What does the satellite add to a county's history?](#what-does-the-satellite-add-to-a-countys-history)
+  - [Does weather help?](#does-weather-help)
 - [Corrections made along the way](#corrections-made-along-the-way)
 - [Limits](#limits)
 - [Possible further work](#possible-further-work)
@@ -139,6 +140,10 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     and averaging the two beat both.** History scored 20.7, the satellite 21.3
     and the average 18.6. In the 2012 drought history alone missed by 59.6 and
     the satellite by 29.4, so the satellite adds most when a season is unusual.
+18. **Rain and temperature added little that can be credited to the weather.** In
+    an unseen year the error went from 19.1 to 18.5, all of it from 2012 and not
+    distinguishable from zero. On random folds it fell by 2.2, but weather from the
+    wrong season did nearly as well (2.0), because it still labels the season.
 
 Each is set out with its evidence below.
 
@@ -1159,6 +1164,59 @@ Much of the gap comes from 2014, whose model had six training seasons, one of th
 2012. The held-out-year scores elsewhere in this document are optimistic for a real
 forecast by 1 to 2.5 bushels on this evidence.
 
+### Does weather help?
+
+`32_weather.py` adds six numbers per county and season: mean daily maximum
+temperature and total rain during growth (9 May to 11 July), silking (12 July to 12
+August) and grain filling (13 August to 29 September). The windows were fixed before
+any model was fitted. The control gives every county its own weather from a
+different season, with one swap of seasons for all counties.
+
+| RMSE | Satellite | With weather | With the wrong season's weather | Weather alone |
+|---|---|---|---|---|
+| Random folds | 14.8 | 12.7 | 12.9 | 19.8 |
+| Unseen year | 19.1 | 18.5 | 19.3 | 28.8 |
+| Unseen state | 20.4 | 18.8 | 18.9 | 28.8 |
+| Unseen year and state | 22.0 | 21.1 | 21.6 | 31.6 |
+| 2022 to 2024 | 21.4 | 21.6 | 19.8 | 30.6 |
+
+**Weather works as a label for the season.** On random folds and in an unseen state,
+the wrong season's weather helps almost as much as the right one. All counties in a
+season share the same swap, so the numbers still identify the season, and other rows
+from it are in training. With the year held out that route is closed. The gain from
+real weather is then -0.6 [-2.5, +0.7] for an unseen year and -0.9 [-2.9, +0.7] for an
+unseen year and state, with seasons and states resampled.
+
+**What gain there is comes from 2012.** That year's error fell from 29.5 to 24.3.
+Without 2012 the unseen-year error did not change (18.0).
+
+**Ten swaps.** On 2022 to 2024 the first wrong season beat the right one, which
+prompted a check with ten different swaps:
+
+| RMSE with weather added | Real weather | Ten wrong seasons, mean (range) | Real better than |
+|---|---|---|---|
+| Unseen year | 18.5 | 18.9 (18.1 to 19.9) | 7 of 10 |
+| Unseen year, without 2012 | 18.0 | 17.9 (17.3 to 19.0) | 3 of 10 |
+| 2022 to 2024 | 21.6 | 21.4 (20.5 to 22.2) | 5 of 10 |
+| Unseen year, with irrigation | 17.5 | 17.7 (17.1 to 18.7) | 6 of 10 |
+| 2022 to 2024, with irrigation | 18.8 | 20.6 (19.3 to 21.6) | 10 of 10 |
+
+The last row is the exception: with irrigated share in the model, real weather beat
+all ten swaps on 2022 to 2024, and averaged with county history it gave the lowest
+error in this project for those seasons (17.5). It did not stand out in the same way
+inside the record, and it is one good row among several tried, so it is a lead to
+test on new seasons and not a result to rely on.
+
+**Against the predictions.** Four were right in the main: a large gain on random folds
+for the wrong reason, a small one in an unseen year mostly from 2012, weather alone
+much worse than the satellite, and no gain from the wrong season in an unseen year.
+One was wrong. Weather was expected to reduce the overestimate of 2022 and 2023, and
+it rose from about 14 to 15 bushels.
+
+The weather is one point per county from a coarse grid, and six seasonal totals say
+nothing about short dry spells or about how much water the soil holds. This tests
+these inputs and not weather in general.
+
 ---
 
 ## Corrections made along the way
@@ -1225,10 +1283,13 @@ Kept here because each one changed a number.
 - **One MODIS tile per county.** Each county is read from the first tile that
   matches it. 75 of 722 counties have more than 1% of their area outside any single
   tile, and 31 have more than 25% (`06b_tile_coverage.py`), so their NDVI
-  describes only part of the county. The tile used was not recorded. Joining tiles
-  before clipping would fix it and means extracting those counties again.
-- **Weather was not tried as a model input.** Rain and temperature were downloaded
-  and used for checks only.
+  describes only part of the county. The first match was often the smaller side:
+  pixel counts saved by the extraction show 46 of the 80 counties touching an edge
+  measured from less than half their pixels in 2020, and 28 from less than a quarter.
+  `33_split_masks.py` and `34_split_ndvi.py` measure every side and add them up.
+  The results here do not use them yet.
+- **Weather inputs are simple.** Six seasonal averages and totals from a coarse grid,
+  with no soil information.
 
 ---
 
@@ -1310,6 +1371,7 @@ NASS_API_KEY=your_key_here
 | `29_irrigation_feature.py` | Gradient boosting with irrigated share, and two controls | about 9 minutes |
 | `30_irrigation_future.py` | Irrigated share on 2022 to 2024, and in ridge regression | about a minute |
 | `31_county_history.py` | County history as a baseline, forward-only scores, intervals on 2022 to 2024, irrigation with states resampled | about a minute |
+| `32_weather.py`, then `32_weather.py --swaps` | Weather as a model input, against weather from the wrong season | about 6 and 5 minutes |
 | `06b_tile_coverage.py` | Share of each county inside its best MODIS tile | seconds |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 

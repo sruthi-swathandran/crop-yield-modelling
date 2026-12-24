@@ -10,7 +10,7 @@ they learned from what they recognised.
 
 **[Explore the interactive map](https://sruthi-swathandran.github.io/crop-yield-modelling/)**
 of every county and season, open the [Streamlit dashboard](https://corn-yield-explorer.streamlit.app),
-or read the [full methods and all seventeen findings](METHODS.md).
+or read the [full methods and all eighteen findings](METHODS.md).
 
 ![Error by holdout scheme for gradient boosting, ridge regression and the light use efficiency model](figures/schemes.png)
 
@@ -79,7 +79,8 @@ area from the Census of Agriculture. All of it is public.
 - Eight states and 14 seasons are few to resample, so the intervals are rough.
 - Holding out one year still trains on later ones. Trained only on earlier years,
   the error for 2014 to 2021 is 20.2, against 17.7.
-- 75 counties cross the edge of a MODIS tile and are measured from one side of it.
+- 75 counties cross the edge of a MODIS tile and are measured from one side of it,
+  often the smaller one. A corrected extraction is under way.
 - In western Nebraska in 2012 yields were still underestimated by 48 bushels with
   irrigation included and the year and state held out.
 
