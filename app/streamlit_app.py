@@ -166,7 +166,7 @@ with tab_s2:
     fig.update_layout(barmode="group", height=340, template="plotly_dark", yaxis_title="RMSE, bu/acre",
                       margin=dict(l=10, r=10, t=30, b=10), title="Error by season")
     st.plotly_chart(fig, width="stretch")
-    st.caption("Across 2017 to 2023 the sensors are within 0.7 bushels. 2024, a record crop above "
+    st.caption("Across 2017 to 2023 the sensors are within 1 bushel. 2024, a record crop above "
                "every training year, is where they part.")
 
 # --- schemes -------------------------------------------------------------

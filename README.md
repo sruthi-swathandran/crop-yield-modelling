@@ -1,7 +1,7 @@
 # Predicting county corn yields from satellite time series
 
 How wrong is a crop yield model in a season and a state it has never seen? For
-US corn, about 48% more wrong than a random train-test split suggests.
+US corn, about 49% more wrong than a random train-test split suggests.
 
 This project predicts corn yield for 721 counties in eight Corn Belt states from
 MODIS satellite imagery, 2008 to 2021, and tests the result on 2022 to 2024, when
@@ -19,8 +19,8 @@ or read the [full methods and all eighteen findings](METHODS.md).
 Errors are root mean squared error in bushels per acre, against a mean yield of
 161. Brackets are 95% intervals from resampling whole seasons.
 
-1. **A random split hides a third of the error.** Gradient boosting scores 14.8
-   [14.0, 15.8] on random folds and 22.0 [19.9, 24.5] when a whole year and a
+1. **A random split hides a third of the error.** Gradient boosting scores 14.4
+   [13.6, 15.3] on random folds and 21.6 [19.6, 23.8] when a whole year and a
    whole state are held out together. Neighbouring counties share weather and
    soil, so a random split lets the model recall them.
    [Details](METHODS.md#how-much-a-random-split-flatters)
@@ -31,23 +31,23 @@ Errors are root mean squared error in bushels per acre, against a mean yield of
 
    | Error on | County history | Satellite | Average |
    |---|---|---|---|
-   | 2022 to 2024 | 20.7 | 21.3 | **18.6** |
-   | Each year held out, 2008 to 2021 | 25.1 | **19.1** | 19.9 |
-   | 2012 alone | 59.6 | **29.4** | 41.6 |
+   | 2022 to 2024 | 20.7 | 21.2 | **18.5** |
+   | Each year held out, 2008 to 2021 | 25.1 | **18.7** | 19.6 |
+   | 2012 alone | 59.6 | **28.1** | 40.6 |
 
    In a state with no yield records there is no history to use, and the satellite
    model is what remains.
 3. **The prediction intervals were overconfident too.** A nominal 80% interval
    covered 56% of counties in an unseen year and state. The best calibration tried
-   raised that to 74.5%, and to about 71% on 2022 to 2024.
+   raised that to 74.6%, and to about 72% on 2022 to 2024.
    [Details](METHODS.md#how-honest-are-the-prediction-intervals)
 4. **Irrigation was a missing input.** In the 2012 drought, non-irrigated corn in
    Nebraska lost 62% of its yield and irrigated corn lost none. Adding each
-   county's irrigated share cut the error for an unseen year and state from 22.0
-   to 19.7. On 2022 to 2024 the gain was smaller and came mostly from South
+   county's irrigated share cut the error for an unseen year and state from 21.6
+   to 18.9. On 2022 to 2024 the gain was smaller and came only from South
    Dakota. [Details](METHODS.md#telling-the-model-about-irrigation)
 5. **Finer imagery did not help.** On Iowa counties from 2017 to 2023, 20 m
-   Sentinel-2 and 250 m MODIS were within 0.7 bushels with seasons held out. The
+   Sentinel-2 and 250 m MODIS were within 1 bushel with seasons held out. The
    exception was 2024, a record crop, where Sentinel-2 did better.
    [Details](METHODS.md#sentinel-2-against-modis)
 
@@ -78,10 +78,8 @@ area from the Census of Agriculture. All of it is public.
   not a random sample.
 - Eight states and 14 seasons are few to resample, so the intervals are rough.
 - Holding out one year still trains on later ones. Trained only on earlier years,
-  the error for 2014 to 2021 is 20.2, against 17.7.
-- 75 counties cross the edge of a MODIS tile and are measured from one side of it,
-  often the smaller one. A corrected extraction is under way.
-- In western Nebraska in 2012 yields were still underestimated by 48 bushels with
+  the error for 2014 to 2021 is 19.8, against 17.5.
+- In western Nebraska in 2012 yields were still underestimated by 49 bushels with
   irrigation included and the year and state held out.
 
 ## Run it

@@ -9,6 +9,7 @@ tested, what went wrong along the way, and how to rebuild everything.
 - [The question](#the-question)
 - [Data](#data)
   - [Two sources for the corn map](#two-sources-for-the-corn-map)
+  - [Counties that cross a satellite tile edge](#counties-that-cross-a-satellite-tile-edge)
   - [Terra's drift, and why 2025 is missing](#terras-drift-and-why-2025-is-missing)
   - [Why MODIS and not Sentinel-2](#why-modis-and-not-sentinel-2)
 - [Models](#models)
@@ -51,18 +52,19 @@ All errors are root mean squared error in bushels per acre, against a mean
 yield of 161. Brackets are 95% intervals from resampling whole seasons.
 
 1. **A random split understates the error by a third.** Gradient boosting
-   scores 14.8 [14.0, 15.8] on random folds and 22.0 [19.9, 24.5] when a whole
+   scores 14.4 [13.6, 15.3] on random folds and 21.6 [19.6, 23.8] when a whole
    year and a whole state are held out together.
 2. **A spatial holdout that leaves neighbours in training measures almost
-   nothing.** Holding out a single district made space look easy (16.6).
-   Excluding the district's neighbours as well raised that to 19.6, and holding
-   out a whole state to 20.4, against 19.1 for an unseen year. Which of state
+   nothing.** Holding out a single district made space look easy (16.4).
+   Excluding the district's neighbours as well raised that to 19.3, and holding
+   out a whole state to 20.0, against 18.7 for an unseen year. Which of state
    and year is harder cannot be settled with eight states; that the leaking
    version was flattering the model can.
 3. **Under strict spatial holdouts, gradient boosting is no better than ridge
-   regression.** Boosting wins clearly on random folds (by 3.4). When
-   neighbouring districts, a whole state, or a year and a state together are
-   held out, the two are indistinguishable. Finding 16 covers what changes once
+   regression.** Boosting wins clearly on random folds (by 3.6). With a whole
+   state, or a year and a state, held out the two are indistinguishable. With
+   neighbouring districts removed the lead is 0.7, and it could be zero once
+   states are resampled. Finding 16 covers what changes once
    irrigation is added.
 4. **The light use efficiency model barely degrades when held out, but neither
    does any model with one or two parameters.** Its stability comes from having
@@ -79,22 +81,22 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
    one a forecaster would actually have in July, costs 2 to 3 bushels from late
    July on.
 7. **Removing the yield trend made no difference inside the record and a large
-   one beyond it.** Within 2008 to 2021 the two versions were within 0.25
-   bushels. Predicting 2022 to 2024, the model trained on raw yield was 4.9
-   [2.9, 7.0] worse and underestimated 2024 by 34, because trees cannot
+   one beyond it.** Within 2008 to 2021 the two versions were within about
+   half a bushel, never clearly apart. Predicting 2022 to 2024, the model trained on raw yield was 4.2
+   [2.1, 6.2] worse and underestimated 2024 by 32, because trees cannot
    predict above the yields they were trained on.
-8. **Tuned the usual way, the model expected 14.4 bushels of error and got 22.0
+8. **Tuned the usual way, the model expected 14.0 bushels of error and got 21.5
    on a held-out year and state.** Tuning on random inner folds picked the
    largest, finest trees allowed in all 37 folds and improved only the random
    score.
-   Tuning on held-out inner folds picked small trees, cost 1.5 on the random
-   score, and was the only version that improved the held-out one, by 0.6
-   [0.1, 1.1].
+   Tuning on held-out inner folds picked small trees and cost 1.7 on the random
+   score. Neither kind of tuning measurably improved the held-out score, but the
+   second kind reported an honest estimate of it (22.3 against 21.3).
 9. **On three seasons after the training period, the held-out-year estimates
-   proved about 10% optimistic.** Gradient boosting scored 21.4 on 2022 to
-   2024 against the 19.1 that holding out years had promised, and 23.9 with
-   the state held out as well, against 22.0. Both land at or inside the upper
-   edge of the earlier intervals.
+   proved about 10% optimistic.** Gradient boosting scored 21.2 on 2022 to
+   2024 against the 18.7 that holding out years had promised, and 23.5 with
+   the state held out as well, against 21.6. The first is just above the earlier
+   interval and the second inside it.
 10. **Terra's drifting orbit has not measurably changed the NDVI.** Over
     pure, stable forest the sun stood 3 to 6 degrees lower at overpass in 2022
     to 2024, and forest NDVI stayed inside its normal year-to-year range. A
@@ -102,8 +104,8 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
     2008 to 2021, by somewhere between a third of corn's rise and the whole of
     it, so the greening of corn in the record cannot be credited to the crop.
 11. **Sentinel-2 at 20 m did not predict Iowa county yields better than MODIS
-    at 250 m.** With same-season data in training, MODIS was better by 1.3 to
-    1.7 bushels. With seasons held out, the two were within 0.7 bushels in
+    at 250 m.** With same-season data in training, MODIS was better by about
+    1.5 bushels. With seasons held out, the two were within 1 bushel in
     2017 to 2023. The one exception was 2024, a record crop above every
     training year, which MODIS underestimated by 40 and Sentinel-2 by 17.
 12. **Nor did 10 m imagery with a 10 m crop mask.** In 2024, the one season
@@ -116,33 +118,33 @@ yield of 161. Brackets are 95% intervals from resampling whole seasons.
 13. **An 80% prediction interval covered 56% of counties in an unseen year and
     state.** Quantile gradient boosting was overconfident even on random folds
     (70%). Conformal calibration on random rows fixed the random folds (80%)
-    and left the strict scheme at 67%. Calibrating on whole held-back seasons
-    raised that to 74.5% [70.4, 78.6], still short, with intervals half as wide
+    and left the strict scheme at 66%. Calibrating on whole held-back seasons
+    raised that to 74.6% [70.7, 78.5], still short, with intervals half as wide
     again as the originals.
 14. **Irrigation explains part of the model's failure in Nebraska in 2012.** In
     counties reporting both, non-irrigated corn lost 62% of its yield and
     irrigated corn lost none. Within the same district, every 10 points of
-    irrigated share went with 7.3 [5.5, 8.1] bushels more underestimation.
-    That accounts for about a third of the gap between western and eastern
+    irrigated share went with 6.4 [4.6, 7.4] bushels more underestimation.
+    That accounts for between a quarter and a third of the gap between western and eastern
     Nebraska.
 15. **Adding each county's irrigated share cut the error in places the model had
-    never seen.** With a year and a state held out it fell from 22.0 to 19.7, a
-    gain of 2.3 [0.6, 4.2] with seasons and states resampled. I had predicted little or no gain in Nebraska there;
-    it was 6.7 [5.3, 8.4]. Longitude in its place made things worse, so location
+    never seen.** With a year and a state held out it fell from 21.6 to 18.9, a
+    gain of 2.7 [0.7, 4.8] with seasons and states resampled. I had predicted
+    little or no gain in Nebraska there; it was 7.1 [5.4, 8.7]. Longitude in its place made things worse, so location
     alone does not explain it.
-16. **On 2022 to 2024 the gain from irrigated share was smaller, and most of it
-    came from South Dakota.** Error fell from 21.4 to 20.4, and from 23.9 to
-    22.1 with the state held out. Scored without South Dakota, the falls were
-    0.2 [-0.2, 0.5] and 0.6 [0.0, 1.2]. With the share in both models, boosting
-    beat ridge on random folds, unseen years and buffered districts. Its leads
-    with a state held out are not distinguishable from zero.
+16. **On 2022 to 2024 irrigated share helped clearly only in unseen states, and
+    that came from South Dakota.** With the state held out the error fell from
+    23.5 to 22.0. For every county it went from 21.2 to 20.7, which is not
+    distinguishable from zero, and without South Dakota neither gain is. With the
+    share in both models, boosting beat ridge in every scheme from 2008 to 2021
+    except the strictest, where the lead of 1.2 could be zero.
 17. **On 2022 to 2024 a county's own history did as well as the satellite model,
-    and averaging the two beat both.** History scored 20.7, the satellite 21.3
-    and the average 18.6. In the 2012 drought history alone missed by 59.6 and
-    the satellite by 29.4, so the satellite adds most when a season is unusual.
+    and averaging the two beat both.** History scored 20.7, the satellite 21.2
+    and the average 18.5. In the 2012 drought history alone missed by 59.6 and
+    the satellite by 28.1, so the satellite adds most when a season is unusual.
 18. **Rain and temperature added little that can be credited to the weather.** In
-    an unseen year the error went from 19.1 to 18.5, all of it from 2012 and not
-    distinguishable from zero. On random folds it fell by 2.2, but weather from the
+    an unseen year the error went from 18.7 to 18.5, all of it from 2012 and not
+    distinguishable from zero. On random folds it fell by 2.1, but weather from the
     wrong season did nearly as well (2.0), because it still labels the season.
 
 Each is set out with its evidence below.
@@ -225,6 +227,39 @@ The new store needs icechunk 2, which needs Python 3.12, so it is read from a
 separate small environment (`environment-cdl.yml`). Everything else runs in the
 main environment, unchanged.
 
+### Counties that cross a satellite tile edge
+
+MODIS arrives in square tiles, and 80 of the 742 counties extracted touch more than
+one. The first extraction read each county from a single tile, the first one that
+matched, and that was often the smaller side: of 1,288 county-years for these
+counties, 767 were measured from less than half the county and 463 from less than a
+quarter. An external review raised the problem, and pixel counts saved by the
+extraction showed how large it was.
+
+`33_split_masks.py` and `34_split_ndvi.py` measure each side in its own tile and add
+the corn-weighted sums, which is exact because tiles share one grid and no pixel is
+counted twice. Where both extractions measured the same side, their NDVI differs by
+0.0001 at the median and 0.004 at most. Measuring the whole county moved a
+county-date's NDVI by 0.014 on average and by 0.23 at most.
+
+Gradient boosting before and after, with everything else unchanged
+(`35_split_effect.py`):
+
+| RMSE | Every county, before | Every county, after | Split counties, before | Split counties, after |
+|---|---|---|---|---|
+| Random folds | 14.8 | 14.4 | 16.3 | 13.2 |
+| Unseen year | 19.1 | 18.7 | 20.2 | 18.4 |
+| Unseen state | 20.4 | 20.0 | 19.1 | 17.5 |
+| Unseen year and state | 22.0 | 21.6 | 21.0 | 19.5 |
+| Unseen year and state, with irrigated share | 19.7 | 18.9 | 20.0 | 17.2 |
+| 2022 to 2024 | 21.4 | 21.2 | 21.8 | 21.1 |
+
+None of the six main comparisons changed direction. The prediction written before
+the test was that no headline error would move by more than 0.3 bushels, and that was
+wrong: the largest moved by 0.8. Every result in this document has been recomputed
+on the corrected data (`36_rebuild.py`), except the test of last year's corn map,
+which says so where it appears.
+
 ### Terra's drift, and why 2025 is missing
 
 Terra, which carries the MODIS sensor used here, had its last orbit correction
@@ -303,7 +338,7 @@ any constant bias. `lue_2` lets `k` change linearly over time; it improved on
 `lue_1` by 0.01 bushels and is not discussed further.
 
 With nothing fitted, the model predicts 207 bushels per acre against an actual
-161, and correlates with yield at +0.77. Overprediction is expected, since the
+161, and correlates with yield at +0.78. Overprediction is expected, since the
 radiation use efficiency is an optimum from irrigated plots. The implied biomass,
 19.9 t/ha, is realistic for Corn Belt maize. Fitted on training folds, `k` stays
 between 0.76 and 0.77 in all 965 folds of the year and district scheme.
@@ -318,15 +353,15 @@ Gradient boosting, detrended:
 
 | Scheme | RMSE | 95% interval | Share of mean yield |
 |---|---|---|---|
-| Random | 14.8 | 14.0 to 15.8 | 9% |
-| District | 16.6 | 15.7 to 17.8 | 10% |
-| Year | 19.1 | 17.1 to 21.4 | 12% |
-| District and neighbours | 19.6 | 18.2 to 21.5 | 12% |
-| Year and district | 20.1 | 18.0 to 22.4 | 12% |
-| State | 20.4 | 18.8 to 22.4 | 13% |
-| Year and state | 22.0 | 19.9 to 24.5 | 14% |
+| Random | 14.4 | 13.6 to 15.3 | 9% |
+| District | 16.4 | 15.4 to 17.5 | 10% |
+| Year | 18.7 | 16.8 to 20.9 | 12% |
+| District and neighbours | 19.3 | 17.8 to 21.1 | 12% |
+| Year and district | 19.7 | 17.7 to 21.8 | 12% |
+| State | 20.0 | 18.4 to 22.1 | 12% |
+| Year and state | 21.6 | 19.6 to 23.8 | 13% |
 
-The hardest scheme is 48% worse than the random one [39% to 57%].
+The hardest scheme is 49% worse than the random one [41% to 57%].
 
 ![RMSE by holdout scheme for gradient boosting, ridge regression and the light use efficiency model](figures/schemes.png)
 
@@ -339,15 +374,16 @@ season. With one year held out at a time, the mean error per season runs from
 ### Space against time
 
 With only the single-district holdout, an unseen season looked clearly harder
-than an unseen place: 19.1 against 16.6, a difference of 2.5 [1.2, 3.8].
+than an unseen place: 18.7 against 16.4, a difference of 2.4 [1.3, 3.5].
 
 That comparison was flattering the spatial side. A held-out district's
-neighbours were still in training. Removing them as well cost 3.0 [2.3, 3.8].
-Holding out a whole state cost 3.8 [2.9, 4.7] over the district holdout.
+neighbours were still in training. Removing them as well cost 2.9 [2.3, 3.7].
+Holding out a whole state cost 3.7 [2.8, 4.7] over the district holdout.
 
 The earlier conclusion, that temporal leakage matters more than spatial leakage,
 was an artefact of a weak spatial test. With an adequate one, the gap closes:
-an unseen state (20.4) and an unseen year (19.1) are within about a bushel.
+an unseen state (20.0) and an unseen year (18.7) are little more than a bushel
+apart.
 
 **How far that last comparison can be pushed.** Every interval above comes from
 resampling the fourteen seasons, which is right for a claim about seasons and
@@ -358,11 +394,11 @@ leave-one-state-out jackknife:
 
 | Comparison | Seasons resampled | Seasons and states | Jackknife over states |
 |---|---|---|---|
-| Buffered district minus plain district | +3.0 [2.3, 3.8] | +3.0 [1.7, 4.9] | +3.0 [1.1, 4.9] |
-| Unseen state minus unseen district | +3.8 [2.9, 4.7] | +3.8 [1.8, 6.3] | +3.8 [1.1, 6.4] |
-| Unseen year minus unseen district | +2.5 [1.3, 3.8] | +2.5 [0.9, 4.6] | +2.5 [0.9, 4.0] |
-| Cost of the operational holdout | +7.2 [5.6, 8.9] | +7.2 [4.6, 10.0] | +7.2 [4.6, 9.7] |
-| **Unseen state minus unseen year** | **+1.3 [0.5, 2.1]** | **+1.3 [-1.7, 4.5]** | **+1.3 [-2.5, 5.1]** |
+| Buffered district minus plain district | +2.9 [2.3, 3.7] | +2.9 [1.7, 4.7] | +2.9 [1.2, 4.7] |
+| Unseen state minus unseen district | +3.7 [2.8, 4.7] | +3.7 [1.7, 6.2] | +3.7 [1.0, 6.3] |
+| Unseen year minus unseen district | +2.4 [1.3, 3.5] | +2.4 [0.8, 4.3] | +2.4 [0.8, 4.0] |
+| Cost of the operational holdout | +7.1 [5.7, 8.6] | +7.1 [4.7, 9.9] | +7.1 [4.5, 9.7] |
+| **Unseen state minus unseen year** | **+1.3 [0.5, 2.0]** | **+1.3 [-1.7, 4.6]** | **+1.3 [-2.6, 5.1]** |
 
 Of eight comparisons tested this way, one verdict changes, and it is the
 state-against-year ranking. With eight states it cannot be told from zero. So
@@ -378,19 +414,21 @@ produces the table from the saved predictions without refitting anything.
 
 | Scheme | Gradient boosting | Ridge | Difference | Clear? |
 |---|---|---|---|---|
-| Random | 14.8 | 18.2 | -3.4 [-4.2, -2.7] | yes |
-| District | 16.6 | 18.9 | -2.2 [-3.0, -1.5] | yes |
-| Year | 19.1 | 20.0 | -0.8 [-1.4, -0.3] | yes |
-| District and neighbours | 19.6 | 20.1 | -0.4 [-0.9, 0.1] | no |
-| State | 20.4 | 20.3 | +0.2 [-0.2, 0.6] | no |
-| Year and district | 20.1 | 20.4 | -0.3 [-0.9, 0.2] | no |
-| Year and state | 22.0 | 21.5 | +0.5 [-0.1, 1.0] | no |
+| Random | 14.4 | 18.0 | -3.6 [-4.5, -2.8] | yes |
+| District | 16.4 | 18.7 | -2.3 [-3.1, -1.5] | yes |
+| Year | 18.7 | 19.8 | -1.0 [-1.5, -0.4] | yes |
+| District and neighbours | 19.3 | 20.0 | -0.7 [-1.1, -0.1] | yes |
+| State | 20.0 | 20.1 | -0.1 [-0.5, 0.4] | no |
+| Year and district | 19.7 | 20.2 | -0.6 [-1.2, 0.1] | no |
+| Year and state | 21.6 | 21.4 | +0.2 [-0.4, 0.9] | no |
 
-These intervals resample seasons. With states resampled as well, the lead for an
-unseen year no longer excludes zero (-0.8 [-2.0, +0.2]).
+These intervals resample seasons. With states resampled as well, two
+leads no longer exclude zero: an unseen year (-1.0 [-2.1, +0.1]) and a district with
+its neighbours removed (-0.7 [-2.1, +0.7]).
 
 Gradient boosting's advantage over a linear model sits in the schemes where
-neighbouring counties leak. Where they are properly excluded, it disappears.
+neighbouring counties leak. Where they are properly excluded, it shrinks to
+less than a bushel or disappears.
 With these NDVI features, the extra flexibility is mostly being spent on
 recognising places it has effectively already seen. Adding irrigated share
 changes that; see "Does the irrigation gain last?".
@@ -405,12 +443,12 @@ How much worse each model gets from random folds to year and state held out:
 
 | Model | Parameters | Random | Year and state | Bushels lost | Ratio |
 |---|---|---|---|---|---|
-| Gradient boosting | hundreds | 14.8 | 22.0 | +7.2 [5.6, 8.9] | 1.48 |
-| Ridge | 25 | 18.2 | 21.5 | +3.3 [2.5, 4.1] | 1.18 |
-| Linear on peak NDVI | 2 | 22.7 | 24.5 | +1.8 | 1.08 |
+| Gradient boosting | hundreds | 14.4 | 21.6 | +7.1 [5.8, 8.6] | 1.49 |
+| Ridge | 25 | 18.0 | 21.4 | +3.3 [2.6, 4.2] | 1.18 |
+| Linear on peak NDVI | 2 | 22.5 | 24.3 | +1.8 | 1.08 |
 | Trend line | 2 | 32.4 | 34.1 | +1.7 | 1.05 |
 | k × peak NDVI | 1 | 27.9 | 29.0 | +1.1 [0.9, 1.4] | 1.04 |
-| Light use efficiency | 1 | 25.3 | 25.6 | +0.3 [0.2, 0.4] | 1.01 |
+| Light use efficiency | 1 | 24.9 | 25.2 | +0.3 [0.2, 0.4] | 1.01 |
 
 ![Rise in error from random folds to year and state held out, by model](figures/degradation.png)
 
@@ -418,7 +456,7 @@ The light use efficiency model does degrade least, in bushels and as a ratio.
 But both columns track the number of fitted parameters, and models with no
 physics in them, one parameter on peak NDVI or a trend line, are nearly as
 stable. Against its closest control, k × peak NDVI, the light use efficiency
-model is 2.5 to 3.4 bushels better in every scheme, but none of those intervals
+model is 3.0 to 3.8 bushels better in every scheme, but none of those intervals
 excludes zero.
 
 **The ratio has a confound the bushels column does not.** A ratio of
@@ -432,7 +470,7 @@ parameter count: two parameters on peak NDVI give 1.08 against one parameter's
 is why it is given first.
 
 Its stability is mostly that of a model with one parameter. It also stays less
-accurate than gradient boosting everywhere, by 3.6 [1.8, 5.5] even under the
+accurate than gradient boosting everywhere, by 3.7 [1.9, 5.5] even under the
 hardest scheme, and a two-parameter line on peak NDVI has lower error than it
 under every scheme (not tested as a paired difference).
 
@@ -446,10 +484,10 @@ Before running it, I expected the light use efficiency model to fail worst in
 
 | Model, year and state held out | 2012 RMSE | Bias, relative to the model's own average |
 |---|---|---|
-| Light use efficiency | 31.1 [26.3, 36.1] | +10 |
-| Ridge | 32.5 [28.6, 36.4] | +14 |
-| Gradient boosting | 33.6 [30.2, 37.0] | +15 |
-| k × peak NDVI | 53.6 [47.1, 59.8] | +40 |
+| Light use efficiency | 30.5 [25.7, 35.6] | +10 |
+| Ridge | 32.2 [28.2, 36.4] | +14 |
+| Gradient boosting | 31.5 [27.7, 35.4] | +12 |
+| k × peak NDVI | 53.5 [47.1, 59.8] | +40 |
 
 These intervals resample districts within the one season, so they describe
 spread across places in 2012 rather than uncertainty about droughts in general.
@@ -457,8 +495,8 @@ spread across places in 2012 rather than uncertainty about droughts in general.
 ![Map of 2012 county errors, gradient boosting, year and state held out](figures/error_map_2012.png)
 
 The map shows the overestimate is not uniform. Indiana, South Dakota and
-Illinois are overestimated by 29 to 37 bushels on average. Nebraska west
-of 99°W is the opposite: 32 counties underestimated by 58 on average.
+Illinois are overestimated by 26 to 36 bushels on average. Nebraska west
+of 99°W is the opposite: 32 counties underestimated by 60 on average.
 
 **Irrigation explains part of that.** Much of Nebraska's corn is irrigated, and
 a model trained without Nebraska has seen little of it. `28_irrigation.py` tests
@@ -479,22 +517,22 @@ every 10 points more irrigated, where negative means underestimated more:
 
 | Comparison, 85 Nebraska counties | 2012 error | 2012 error less the county's average in other seasons |
 |---|---|---|
-| All counties | -10.7 [-12.5, -7.0] | -7.1 [-8.0, -4.4] |
-| Within the same district | -7.3 [-8.1, -5.5] | -5.9 [-7.2, -2.9] |
-| Same district, longitude held constant | -5.9 [-8.9, -3.3] | -5.2 [-7.7, -2.1] |
+| All counties | -9.8 [-11.7, -6.6] | -6.3 [-7.4, -3.4] |
+| Within the same district | -6.4 [-7.4, -4.6] | -4.9 [-6.6, -2.1] |
+| Same district, longitude held constant | -5.3 [-8.4, -2.7] | -4.7 [-7.3, -1.6] |
 
 The second and third rows matter because Nebraska gets drier westward as
 irrigation rises (r = -0.62 with longitude), so the first row could be picking
 up location. The predictions for the first two rows were set down before the
 data were fetched; the third row was added afterwards as a harder check. The
 2012 and 2017 censuses give similar slopes. The model also underestimates
-irrigated counties in ordinary seasons, by 3.5 [1.7, 5.1] per 10 points, so part
+irrigated counties in ordinary seasons, by 3.5 [1.7, 5.0] per 10 points, so part
 of this is a standing bias that the drought made worse.
 
-**It does not explain all of it.** Western counties were underestimated by 62
+**It does not explain all of it.** Western counties were underestimated by 58
 bushels more than eastern ones and are 27 points more irrigated. At the
-within-district slope that accounts for 32% of the gap, and at the slope across
-all counties 46%. The rest is unexplained. Nebraska has only eight districts to
+within-district slope that accounts for 29% of the gap, and at the slope across
+all counties 45%. The rest is unexplained. Nebraska has only eight districts to
 resample, so these intervals are rough, and this is a comparison between
 counties, not an experiment.
 
@@ -505,7 +543,7 @@ fifths of the loss. The remainder is consistent with stress around silking
 cutting yield before the canopy shows it.
 
 The useful contrast is with k × peak NDVI, a model with the same single
-parameter. It is 22 bushels worse in 2012, against about 3 worse across all
+parameter. It is 23 bushels worse in 2012, against 3 to 4 worse across all
 years. 2012 had the most radiation of any season here (1,545 MJ/m² against a
 typical 1,400, under clear skies) and the lowest fAPAR (0.25 against about
 0.38). Absorbed light fell by a quarter.
@@ -516,11 +554,11 @@ separates the pieces. 2012, year and state held out:
 
 | Rung | 2012 RMSE | Step from the rung below |
 |---|---|---|
-| k × peak NDVI | 53.6 | |
+| k × peak NDVI | 53.5 | |
 | k × NDVI summed over the season | 56.9 | +3.4 [1.3, 5.3] |
-| k × NDVI rescaled to remove the bare-soil baseline, summed | 51.8 | -5.2 [-6.8, -3.4] |
-| k × fAPAR summed (adds the simple-ratio stretch) | 31.0 | -20.8 [-29.2, -11.7] |
-| k × fAPAR × PAR summed (adds sunlight; the light use efficiency model) | 31.1 | +0.1 [-2.3, 2.7] |
+| k × NDVI rescaled to remove the bare-soil baseline, summed | 51.7 | -5.2 [-6.9, -3.5] |
+| k × fAPAR summed (adds the simple-ratio stretch) | 30.6 | -21.2 [-29.7, -12.1] |
+| k × fAPAR × PAR summed (adds sunlight; the light use efficiency model) | 30.5 | -0.1 [-2.4, 2.4] |
 
 Summing over the season on its own made 2012 worse. Removing the bare-soil
 baseline helped a little. Sunlight added nothing in 2012, and about a bushel
@@ -541,10 +579,10 @@ Gradient boosting refitted using only NDVI up to each cutoff:
 
 | Known by | Year held out | Year and state held out |
 |---|---|---|
-| Late June (composite 6) | 31.3 | 33.1 |
-| Late July (composite 8) | 23.0 | 25.2 |
-| Late August (composite 10) | 19.7 | 22.6 |
-| Full season | 19.2 | 22.0 |
+| Late June (composite 6) | 31.2 | 33.1 |
+| Late July (composite 8) | 22.8 | 24.9 |
+| Late August (composite 10) | 19.4 | 22.0 |
+| Full season | 18.9 | 21.5 |
 | Trend line, for comparison | 33.3 | 34.1 |
 
 ![Error by in-season cutoff](figures/in_season.png)
@@ -561,7 +599,9 @@ for 2009 to 2021 weighting each year with the previous year's map, and the same
 in-season models refitted on identical rows. Last year's map makes June NDVI
 0.06 lower (soybeans green up later than corn), leaves midsummer unchanged, and
 makes late-season NDVI 0.02 higher (soybeans stay green after corn dries down).
-With a year and a state held out:
+This test uses the first extraction, which read each county from one MODIS tile,
+for both maps, because the previous-year masks were only made that way. Its scores
+are therefore a little higher than those above. With a year and a state held out:
 
 | Known by | This year's map | Last year's map | Cost |
 |---|---|---|---|
@@ -582,10 +622,10 @@ recomputed inside every fold. With a year and a state held out:
 
 | Known by | Light so far only | Plus the average rest of season | Plus the rest scaled by the season so far | Gradient boosting |
 |---|---|---|---|---|
-| Late June | 95.1 | 38.9 | 85.7 | 33.1 |
-| Late July | 45.6 | 31.6 | 44.1 | 25.2 |
-| Late August | 29.3 | 26.4 | 29.0 | 22.6 |
-| Full season | 25.6 | 25.6 | 25.6 | 22.0 |
+| Late June | 94.8 | 38.8 | 85.6 | 33.1 |
+| Late July | 45.3 | 31.5 | 43.9 | 24.9 |
+| Late August | 28.9 | 26.1 | 28.5 | 22.0 |
+| Full season | 25.2 | 25.2 | 25.2 | 21.5 |
 
 Filling the rest of the season with the county's average removes the collapse,
 but the model is still no better than the trend line (34.1) until late July and
@@ -601,10 +641,10 @@ measuring the rise in RMSE:
 
 | Feature group | RMSE rise |
 |---|---|
-| NDVI curve, composites 6 to 10 (about 10 June to 28 August) | 12.0 |
-| NDVI curve, composites 1 to 5 (late March to early June) | 4.5 |
-| Canopy size summaries (peak, mean, integral, amplitude) | 1.7 |
-| NDVI curve, composites 11 to 14 | 0.4 |
+| NDVI curve, composites 6 to 10 (about 10 June to 28 August) | 12.3 |
+| NDVI curve, composites 1 to 5 (late March to early June) | 4.7 |
+| Canopy size summaries (peak, mean, integral, amplitude) | 1.5 |
+| NDVI curve, composites 11 to 14 | 0.3 |
 | Green-up and senescence rates | 0.0 |
 | Timing (peak date, start, end) | -0.1 |
 
@@ -635,18 +675,20 @@ folds would have needed about 25,000 fits.
 
 | Outer test | Fixed | Tuned, random inner | Tuned, held-out inner |
 |---|---|---|---|
-| Random folds | 14.8 | 14.4 | 16.3 |
-| Year and state held out | 21.9 | 22.0 | 21.3 |
+| Random folds | 14.5 | 14.0 | 16.2 |
+| Year and state held out | 21.4 | 21.5 | 21.3 |
 
 Paired against fixed: tuning on random inner folds improved the random score
-by 0.4 [0.3, 0.6] and changed the held-out score by +0.1 [-0.2, 0.3], nothing
-measurable. Tuning on held-out inner folds made the random score worse by 1.5
-[1.2, 1.8] and the held-out score better by 0.6 [0.1, 1.1]. The ranking of the
-three versions reverses between the two tests.
+by 0.5 [0.3, 0.6] and changed the held-out score by +0.1 [-0.1, 0.4], nothing
+measurable. Tuning on held-out inner folds made the random score worse by 1.7
+[1.4, 2.0] and changed the held-out score by -0.1 [-0.4, 0.2], also nothing
+measurable. An earlier version of this section, on data that measured some counties
+from one side of a tile edge, reported a gain of 0.6 here. It did not survive the
+correction.
 
 What each chose explains it. Tuned on random inner folds, the search picked the
 same setting in all 37 outer folds: 127 leaves with a minimum of 5 rows per
-leaf, the largest and finest trees the search space allowed. Tuned on held-out inner folds, the median choice was 7 to 15
+leaf, the largest and finest trees the search space allowed. Tuned on held-out inner folds, the median choice was 7
 leaves with a slower learning rate. Random inner folds reward trees fine enough
 to recognise individual neighbourhoods.
 
@@ -654,20 +696,19 @@ The larger problem is the estimate that tuning reports:
 
 ![What tuning expected against what it got](figures/tuning.png)
 
-Tuned the usual way, the inner folds put the error at 14.4. On a held-out year
-and state it was 22.0, 53% higher. Tuned on held-out inner folds, the inner
-estimate was 22.5 against an actual 21.3, slightly pessimistic, which is the
+Tuned the usual way, the inner folds put the error at 14.0. On a held-out year
+and state it was 21.5, 53% higher. Tuned on held-out inner folds, the inner
+estimate was 22.3 against an actual 21.3, slightly pessimistic, which is the
 safer direction to be wrong in.
 
-The gain from tuning properly is small, 0.6 bushels. The case for doing it is
-less about that gain than about the number reported at the end of tuning,
-which is only trustworthy if the inner folds ask the same question as the
+Tuning properly did not lower the error measurably. The case for doing it is
+the number reported at the end, which is only trustworthy if the inner folds ask the same question as the
 outer ones.
 
 ### Detrending
 
 Yields rise 2.9 bushels per acre per year across this period. Removing a fitted
-trend before modelling changed RMSE by 0.0 to 0.25 bushels under every scheme,
+trend before modelling changed RMSE by 0.1 to 0.5 bushels depending on the scheme,
 with every interval spanning zero. The trend alone explains about 11% of the
 variance, since most variation is between counties rather than years.
 
@@ -693,18 +734,18 @@ uncertainty about future seasons in general.
 
 | Model | Every county | State held out | Mean error, every county |
 |---|---|---|---|
-| Gradient boosting, detrended | 21.4 [19.5, 23.3] | 23.9 [21.8, 26.2] | +8.5 |
-| Ridge regression | 23.1 [21.1, 25.2] | 24.3 [22.1, 26.5] | +10.5 |
-| Linear on peak NDVI | 26.0 [23.7, 28.4] | 27.6 [24.8, 30.8] | -14.0 |
-| Gradient boosting, raw yield | 26.3 [24.7, 27.9] | 28.7 [26.9, 30.7] | -15.7 |
-| Light use efficiency | 27.2 [24.8, 29.7] | 27.4 [25.0, 29.9] | -8.4 |
-| k × peak NDVI | 31.0 [29.1, 32.8] | 31.7 [29.8, 33.7] | -16.7 |
+| Gradient boosting, detrended | 21.2 [19.3, 23.1] | 23.5 [21.3, 25.9] | +9.0 |
+| Ridge regression | 22.9 [20.9, 25.0] | 24.1 [21.9, 26.3] | +10.4 |
+| Gradient boosting, raw yield | 25.4 [23.9, 26.9] | 28.4 [26.5, 30.2] | -15.0 |
+| Linear on peak NDVI | 25.8 [23.6, 28.3] | 27.6 [24.6, 31.0] | -14.0 |
+| Light use efficiency | 26.8 [24.4, 29.3] | 27.0 [24.6, 29.5] | -8.3 |
+| k × peak NDVI | 30.9 [29.1, 32.8] | 31.7 [29.8, 33.6] | -16.8 |
 | Trend line | 32.0 [29.1, 35.0] | 33.3 [30.4, 36.4] | +4.6 |
 
 **The earlier estimates mostly held.** Holding out years inside the record put
-gradient boosting at 19.1 [17.1, 21.4]; on the future it scored 21.4, at the top
-of that interval. Holding out a year and a state put it at 22.0 [19.9, 24.5]; on
-the future with the state held out it scored 23.9, inside the interval. The
+gradient boosting at 18.7 [16.8, 20.9]; on the future it scored 21.2, just above
+that interval. Holding out a year and a state put it at 21.6 [19.6, 23.8]; on
+the future with the state held out it scored 23.5, inside the interval. The
 held-out-year scores were about 10% optimistic, a much smaller gap than the one
 between random folds and either.
 
@@ -714,21 +755,21 @@ too few farms report, which is not random with respect to county size or yield.
 Only 410 counties appear in all three, and they average about three bushels
 higher than the full set, so the attrition is selective. Repeating the whole
 test on those 410 alone (`15_out_of_time.py --common-counties`), the per-season
-bias barely moves:
+bias barely moves (state held out):
 
 | Season | Bias, all counties | Bias, the common 410 |
 |---|---|---|
-| 2022 | +12.7 | +11.2 |
-| 2023 | +14.5 | +14.5 |
-| 2024 | -7.2 | -8.2 |
+| 2022 | +13.0 | +11.9 |
+| 2023 | +14.4 | +14.4 |
+| 2024 | -5.9 | -6.9 |
 
 Errors are slightly lower throughout on the common set, and the held-out-year
-estimates look better rather than worse: 7% and 4% optimistic instead of 12%
+estimates look better rather than worse: 9% and 5% optimistic instead of 13%
 and 9%. Every conclusion below, including the detrending result and the
 Sentinel-2 comparison that leans on 2024, holds on a constant population.
 
 **Detrending decides the future.** Inside the record it made no measurable
-difference. Here the raw model is 4.9 [2.9, 7.0] worse, and 6.8 [4.7, 8.9] on
+difference. Here the raw model is 4.2 [2.1, 6.2] worse, and 5.8 [3.7, 7.8] on
 the common 410, and its error grows each year as yields keep rising past
 anything it was trained on:
 
@@ -745,13 +786,13 @@ the canopy alone did not carry the rise forward.
 **The trend line overshot.** Extended from 2008 to 2021, it put 2022 to 2024 at
 183, 186 and 189; the counties NASS reported came in at 177, 182 and 185. The
 detrended gradient boosting model overestimated 2022 and 2023 by about 14, more
-than the trend line did, and underestimated 2024 by 5. Why 2022 and 2023 ran
+than the trend line did, and underestimated 2024 by 3. Why 2022 and 2023 ran
 high is not established.
 
 **No sign of the drift in the errors.** The sun zenith angle at Story County
 jumped from 29° in 2022 to 32° in 2023, and the detrended model's bias barely
-moved (+13.6 to +14.3). 2024, the most drifted year, had its lowest error
-(18.1). Weather differs between seasons too, so errors alone cannot settle it.
+moved (+13.8 to +14.1). 2024, the most drifted year, had its lowest error
+(17.9). Weather differs between seasons too, so errors alone cannot settle it.
 The direct test is the next section.
 
 ### Has the drift changed the NDVI?
@@ -787,7 +828,7 @@ on the other.
 
 **The forest greened too.** Over 2008 to 2021 forest NDVI rose 0.0013 a year
 [0.0006, 0.0025], against 0.0023 [0.0011, 0.0050] for corn peak NDVI, both with
-intervals from resampling years. The difference is 0.0010 [-0.0002, 0.0026],
+intervals from resampling years. The difference is 0.0011 [-0.0002, 0.0026],
 from one year resample used for both series, since the two move together from
 year to year (correlation 0.88). The figures are in
 `results/drift_trend_comparison.csv`.
@@ -802,16 +843,16 @@ nearly identical results: the same forest trend to within 0.0001 a year, and
 the same 2022 to 2024 z-scores to within 0.03.
 
 **Flexible against linear, again.** With every county predicted, gradient
-boosting beat ridge by 1.8 [0.8, 2.8]. With each state held out, the two were
-indistinguishable (0.4 [-0.8, 1.6]), as they were under every strict spatial
-holdout inside the record.
+boosting beat ridge by 1.7 [0.6, 2.7]. With each state held out, the two were
+indistinguishable (0.6 [-0.6, 1.8]), as they were with a state held out inside the
+record.
 
 **The light use efficiency model's edge over its control became measurable.**
-Inside the record it was 2.5 to 3.4 bushels better than k × peak NDVI and never
-clearly so. On the future it was 3.8 [0.6, 6.9] better with every county and
-4.4 [1.1, 7.5] with the state held out. Integrating absorbed light over the
+Inside the record it was 3.0 to 3.8 bushels better than k × peak NDVI and never
+clearly so. On the future it was 4.2 [1.0, 7.3] better with every county and
+4.8 [1.5, 7.9] with the state held out. Integrating absorbed light over the
 season held up beyond the record better than the single peak did. It still
-trails gradient boosting by 3.5 to 5.8.
+trails gradient boosting by 3.4 to 5.6.
 
 ### Sentinel-2 against MODIS
 
@@ -840,7 +881,7 @@ of about 0.8 million pixels a second, whatever way the files were read, made
 
 **The two sensors agree, except at the peak.** Across county-years the two NDVI
 curves correlate at 0.67 to 0.85 in spring and autumn, about 0.55 either side of
-the peak, and only 0.19 in mid July, when both are near saturation and the real
+the peak, and only 0.21 in mid July, when both are near saturation and the real
 differences between counties are smallest. Sentinel-2 reads about 0.07 lower on average because it is one
 day, where MOD13Q1 keeps the greenest pixel of sixteen. During drydown the gap
 grows with how late in the window the date falls: in mid to late September it
@@ -850,15 +891,15 @@ is 0.03 for dates in the first five days and 0.14 for dates in the last six.
 
 | Scheme | MODIS | Sentinel-2 | Sentinel-2 minus MODIS |
 |---|---|---|---|
-| Random folds | 10.2 | 11.4 | +1.3 [0.4, 2.0] |
-| District held out | 11.7 | 13.3 | +1.7 [0.2, 3.0] |
-| Year held out | 21.6 | 18.5 | -3.1 [-9.3, 2.0] |
-| Year and district held out | 21.5 | 18.9 | -2.6 [-8.5, 1.9] |
+| Random folds | 10.0 | 11.4 | +1.4 [0.4, 2.3] |
+| District held out | 11.8 | 13.3 | +1.5 [-0.1, 3.0] |
+| Year held out | 21.4 | 18.5 | -2.9 [-9.1, 2.2] |
+| Year and district held out | 21.2 | 18.9 | -2.3 [-8.2, 2.0] |
 
 Intervals resample the eight seasons, paired between the sensors. Ridge
-regression gave the same pattern: Sentinel-2 worse by 1.3 to 1.8 when seasons
-were shared, and within 0.8 when they were held out. A one-feature line on
-peak NDVI was clearly worse with Sentinel-2 under every scheme (by 2.0 to 2.4),
+regression gave the same pattern: Sentinel-2 worse by 1.4 to 2.0 when seasons
+were shared, and within 0.6 when they were held out. A one-feature line on
+peak NDVI was clearly worse with Sentinel-2 under every scheme (by 2.1 to 2.5),
 since one day's peak is noisier than the best of sixteen.
 
 **One season decides the held-out comparison:**
@@ -868,17 +909,17 @@ since one day's peak is noisier than the best of sixteen.
 2024 was a record Iowa crop, 211 bushels per acre in these counties against a
 highest training year of 200.5. Trained on the other seven years, the MODIS
 model underestimated it by 40 and the Sentinel-2 model by 17. Without 2024, the
-held-out comparison is even: +0.2 [-1.9, 2.4] with the year held out and +0.7
-[-1.0, 2.3] with the year and district held out. Why Sentinel-2 caught more of
+held-out comparison is close to even: +0.5 [-1.3, 2.7] with the year held out and +0.9
+[-0.4, 2.4] with the year and district held out. Why Sentinel-2 caught more of
 2024 is not established. MODIS peak NDVI over Iowa was lower in 2024 than in
-2023 (0.880 against 0.890) while yield was 11 bushels higher. One record season
+2023 (0.880 against 0.889) while yield was 11 bushels higher. One record season
 is not enough to say Sentinel-2 is better at extremes.
 
 **The mechanism test leans the predicted way, without settling it.** If pixel
 purity is what helps, Sentinel-2 should do relatively better where corn is
 scarce and MODIS pixels are most mixed. Excluding 2024, with the year and
-district held out, Sentinel-2 minus MODIS was -0.3 in the third of counties
-with least corn, +0.9 in the middle third and +1.7 in the third with most. That
+district held out, Sentinel-2 minus MODIS was -0.2 in the third of counties
+with least corn, +1.2 in the middle third and +2.1 in the third with most. That
 is the ordering the hypothesis predicts, but every interval spans zero.
 
 **What this answers.** At county scale, with a 30 m corn map, 20 m pixels did
@@ -953,29 +994,29 @@ Share of held-out counties inside a nominal 80% interval:
 
 | Held out | Raw quantiles | Calibrated on random rows | Calibrated on whole seasons |
 |---|---|---|---|
-| Random folds | 69.5% [67.3, 71.8] | 80.0% [78.3, 82.0] | 87.0% [84.8, 89.0] |
-| Unseen year | 61.7% [56.3, 66.7] | 72.0% [66.6, 77.0] | 80.5% [74.2, 85.4] |
-| Unseen state | 60.8% [58.4, 63.4] | 71.7% [69.1, 74.7] | 79.2% [76.4, 82.1] |
-| Unseen year and state | 56.0% [51.5, 60.3] | 66.9% [62.1, 71.5] | 74.5% [70.4, 78.6] |
+| Random folds | 69.5% [67.2, 71.7] | 80.0% [78.2, 81.8] | 87.1% [85.1, 88.9] |
+| Unseen year | 61.0% [55.7, 65.9] | 71.7% [66.3, 76.6] | 80.2% [74.1, 85.2] |
+| Unseen state | 60.5% [57.9, 63.2] | 71.2% [68.9, 73.9] | 79.4% [76.5, 82.3] |
+| Unseen year and state | 55.9% [51.0, 60.2] | 66.3% [61.9, 70.7] | 74.6% [70.7, 78.5] |
 
 Mean width, in bushels:
 
 | Held out | Raw quantiles | Calibrated on random rows | Calibrated on whole seasons |
 |---|---|---|---|
-| Random folds | 31.6 | 39.0 | 46.3 |
-| Unseen year | 32.9 | 39.8 | 50.1 |
-| Unseen state | 31.0 | 38.4 | 48.4 |
-| Unseen year and state | 31.7 | 38.8 | 48.5 |
+| Random folds | 31.1 | 38.2 | 45.3 |
+| Unseen year | 32.4 | 39.3 | 49.4 |
+| Unseen state | 30.4 | 37.5 | 48.3 |
+| Unseen year and state | 31.4 | 38.2 | 47.9 |
 
 **The conformal guarantee held where its assumption did.** It requires the
 calibration and test rows to be exchangeable. Random folds satisfy that, and
 random calibration landed on 80.0%. An unseen year or state does not, and the
-same method fell 8 to 13 points short. A random split therefore flatters the
+same method fell 8 to 14 points short. A random split therefore flatters the
 uncertainty as well as the error: judged on random folds alone, these intervals
 would have looked correctly calibrated.
 
-**Calibrating on whole seasons recovered most of the gap.** It gained 7.7 points
-[6.3, 9.5] over random calibration with a year and a state held out. This was
+**Calibrating on whole seasons recovered most of the gap.** It gained 8.3 points
+[7.0, 10.0] over random calibration with a year and a state held out. This was
 predicted before the run, as was the remaining shortfall. One result was not:
 coverage of an unseen state also reached about 80%, although the calibration
 seasons contain nothing from that state. Season calibration widens every
@@ -984,28 +1025,28 @@ interval, to the point of covering too much on random folds (87%), so reaching
 the right thing.
 
 **An average hides the hard cases.** With whole-season calibration and a year
-and a state held out, coverage ran from 64% in 2012, 2009 and 2020 to 86% in
-2013, and from 61% in Nebraska to 92% in Ohio. The model did widen its interval
-for 2012, to 67 bushels, and still missed more than a third of counties.
+and a state held out, coverage ran from 64% in 2009 and 2020 and 67% in 2012
+to 86% in 2013, and from 60% in Nebraska to 93% in Ohio. The model did widen its
+interval for 2012, to 66 bushels, and still missed a third of counties.
 
 Nebraska's low coverage follows irrigation. Splitting its counties into thirds
 by irrigated share:
 
 | Nebraska counties | Mean irrigated share | Covered, 2012 | Covered, other seasons |
 |---|---|---|---|
-| Least irrigated | 25% | 57% | 82% |
-| Middle | 69% | 48% | 61% |
-| Most irrigated | 90% | 8% | 42% |
+| Least irrigated | 25% | 70% | 81% |
+| Middle | 69% | 48% | 60% |
+| Most irrigated | 90% | 15% | 41% |
 
 In the most irrigated third nearly every miss was a yield above the interval.
 Irrigated share is not among the features of the model tested here. The next
 section adds it.
 
-**On 2022 to 2024** the same intervals, fitted on 2008 to 2021, covered 55% raw,
-66% calibrated on random rows and 71% calibrated on whole seasons. The last two are
+**On 2022 to 2024** the same intervals, fitted on 2008 to 2021, covered 56% raw,
+66% calibrated on random rows and 72% calibrated on whole seasons. The last two are
 averages over ten calibration draws, and with whole seasons the draws ran from 64%
-to 79%. The misses are one-sided: 22.5% of yields fell below the interval and 6%
-above, because the model overestimated these seasons by 8.5 bushels.
+to 79%. The misses are one-sided: 23% of yields fell below the interval and 5%
+above, because the model overestimated these seasons by 9.0 bushels.
 
 ### Telling the model about irrigation
 
@@ -1019,11 +1060,11 @@ Change in RMSE against the model without the extra column, negative is better:
 
 | Held out | RMSE without | Irrigated share | Shuffled shares | Longitude |
 |---|---|---|---|---|
-| Random folds | 14.8 | -1.2 [-1.8, -0.7] | -0.1 | -1.3 [-1.5, -1.0] |
-| Unseen year | 19.1 | -1.6 [-2.7, -0.9] | -0.3 | -0.7 [-1.0, -0.4] |
-| District and neighbours | 19.6 | -2.8 [-4.1, -1.9] | -0.0 | +0.2 [-0.1, +0.4] |
-| Unseen state | 20.4 | -2.9 [-4.2, -2.0] | -0.1 | +0.7 [+0.5, +1.0] |
-| Unseen year and state | 22.0 | -2.3 [-3.0, -1.8] | -0.1 | +0.9 [+0.6, +1.2] |
+| Random folds | 14.4 | -1.3 [-1.9, -0.8] | -0.0 | -1.3 [-1.5, -1.0] |
+| Unseen year | 18.7 | -1.7 [-2.8, -0.9] | -0.2 | -0.8 [-1.0, -0.5] |
+| District and neighbours | 19.3 | -2.8 [-4.2, -1.8] | +0.0 | +0.0 [-0.2, +0.2] |
+| Unseen state | 20.0 | -3.0 [-4.4, -2.1] | -0.0 | +0.5 [+0.2, +0.7] |
+| Unseen year and state | 21.6 | -2.7 [-3.6, -2.0] | -0.1 | +0.6 [+0.2, +1.0] |
 
 **A random split could not tell the two apart.** On random folds
 longitude looks as good as irrigation. In an unseen state longitude makes the
@@ -1031,20 +1072,20 @@ model worse and irrigation gives its largest gain.
 
 **One prediction was wrong.** Only 21 counties outside Nebraska are more than 30%
 irrigated, so I expected the model to learn too little from them to help in
-Nebraska when the state was held out. Its error there fell by 9.0 [6.5, 11.9]
-with the state held out, and by 6.7 [5.3, 8.4] with the year held out as well.
+Nebraska when the state was held out. Its error there fell by 9.2 [6.6, 12.3]
+with the state held out, and by 7.1 [5.4, 8.7] with the year held out as well.
 
 **The gain is not only Nebraska or only 2012.** With a year and a state held out,
-the error fell in all 14 seasons, and leaving out 2012 it fell from 20.8 to 18.8.
-South Dakota gained nearly as much as Nebraska (27.0 to 21.0), and Iowa gained
-nothing. Without the share, the model overestimated South Dakota by 17 bushels
-and underestimated Nebraska by 15; with it, by 9 and 8. One reading is that the
+the error fell in all 14 seasons, and leaving out 2012 it fell from 20.5 to 18.3.
+South Dakota gained nearly as much as Nebraska (27.0 to 19.9), and Iowa gained
+little. Without the share, the model overestimated South Dakota by 16 bushels
+and underestimated Nebraska by 15; with it, by 7 and 8. One reading is that the
 model had been averaging irrigated and dryland corn that look alike from above,
 and the share lets it tell them apart. That was not tested directly.
 
-**What it does not fix.** Western Nebraska in 2012 was still underestimated by 48
-bushels with a year and a state held out, against 58 before. The gap between
-random folds and the strict scheme also remains: 13.6 against 19.7.
+**What it does not fix.** Western Nebraska in 2012 was still underestimated by 49
+bushels with a year and a state held out, against 60 before. The gap between
+random folds and the strict scheme also remains: 13.2 against 18.9.
 
 The intervals in the table above resample seasons only. With the eight states
 resampled as well they widen, and boosting's gain still excludes zero everywhere.
@@ -1052,13 +1093,13 @@ Ridge's does not under any scheme:
 
 | Held out | Gain for boosting | Gain for ridge |
 |---|---|---|
-| Random folds | -1.2 [-2.5, -0.3] | -0.7 [-1.9, +0.2] |
-| Unseen year | -1.6 [-3.1, -0.5] | -0.7 [-1.8, +0.2] |
-| District and neighbours | -2.8 [-6.0, -0.5] | -0.6 [-1.7, +0.3] |
-| Unseen state | -2.9 [-5.9, -0.6] | -1.3 [-3.1, +0.1] |
-| Unseen year and state | -2.3 [-4.2, -0.6] | -1.2 [-2.7, +0.2] |
+| Random folds | -1.3 [-2.6, -0.4] | -0.8 [-1.9, +0.1] |
+| Unseen year | -1.7 [-3.1, -0.6] | -0.8 [-1.9, +0.2] |
+| District and neighbours | -2.8 [-6.2, -0.5] | -0.7 [-1.7, +0.3] |
+| Unseen state | -3.0 [-6.1, -0.6] | -1.4 [-3.3, +0.1] |
+| Unseen year and state | -2.7 [-4.8, -0.7] | -1.3 [-2.8, +0.2] |
 
-Shuffled shares moved the error by up to 0.4 bushels, sometimes with an interval
+Shuffled shares moved the error by up to 0.3 bushels, sometimes with an interval
 that excluded zero, so differences of that size should not be read as real. The
 breakdown by state and season was added after seeing the main result. Outside
 this section and the next, every result in this document uses the model without
@@ -1071,22 +1112,22 @@ gives it to ridge regression as well.
 
 | RMSE, 2022 to 2024 | Without share | With share | Change |
 |---|---|---|---|
-| Boosting, every county | 21.4 | 20.4 | -0.9 [-1.6, -0.3] |
-| Boosting, state held out | 23.9 | 22.1 | -1.8 [-2.7, -0.9] |
-| Ridge, every county | 23.1 | 22.8 | -0.4 [-1.0, +0.2] |
-| Ridge, state held out | 24.3 | 23.7 | -0.6 [-1.3, +0.1] |
+| Boosting, every county | 21.2 | 20.7 | -0.5 [-1.3, +0.1] |
+| Boosting, state held out | 23.5 | 22.0 | -1.5 [-2.5, -0.6] |
+| Ridge, every county | 22.9 | 22.5 | -0.4 [-1.0, +0.2] |
+| Ridge, state held out | 24.1 | 23.4 | -0.7 [-1.4, +0.1] |
 
 These intervals resample districts within the three seasons, so they do not
 describe uncertainty about future seasons. The 410 counties published in all
-three seasons give nearly the same changes for boosting, -0.9 and -1.6.
+three seasons give nearly the same changes for boosting, -0.5 and -1.3.
 
-**South Dakota carries most of it.** Its error fell from 35.3 to 28.8, and from
-43.9 to 34.6 when it was held out. Leaving it out of the scoring, the change is
--0.2 [-0.5, +0.2] for every county and -0.6 [-1.2, -0.0] with the state held
-out. Leaving out Nebraska too, neither is distinguishable from zero. Across
-every county the gain was also mostly 2022 (22.7 to 20.4); 2023 and 2024 moved
-by 0.2 or less. Inside the record the gain was spread across all 14 seasons, so
-the future test confirms it clearly only for South Dakota, which is mostly
+**South Dakota carries all of it.** Its error fell from 34.5 to 28.2, and from 43.0
+to 33.6 when it was held out. Leaving it out of the scoring, the change is +0.2
+[-0.2, +0.7] for every county and -0.3 [-1.0, +0.3] with the state held out. Leaving
+out Nebraska too, the share makes the model slightly worse with every county, by 0.5
+[0.1, 0.8]. Across every county the gain was also only in 2022 (22.5 to 20.5); 2023
+did not move and 2024 got worse by 1.0. Inside the record the gain was spread across
+all 14 seasons, so the future test confirms it only for South Dakota, which is mostly
 dryland and which the model had been overestimating.
 
 **It does not fix the overestimates.** With the share, 2022 and 2023 were still
@@ -1097,14 +1138,14 @@ share in both models, 2008 to 2021, resampling seasons and states:
 
 | Held out | Boosting with share | Ridge with share | Difference | Without the share |
 |---|---|---|---|---|
-| Random folds | 13.6 | 17.5 | -3.9 [-5.4, -2.7] | -3.4 [-4.9, -2.1] |
-| Unseen year | 17.5 | 19.2 | -1.8 [-2.7, -0.8] | -0.8 [-2.0, +0.2] |
-| District and neighbours | 16.8 | 19.4 | -2.6 [-4.6, -0.8] | -0.4 [-1.9, +1.0] |
-| Unseen state | 17.5 | 19.0 | -1.5 [-2.9, +0.1] | +0.2 [-1.9, +2.1] |
-| Unseen year and state | 19.7 | 20.3 | -0.7 [-2.0, +0.8] | +0.5 [-1.2, +2.2] |
+| Random folds | 13.2 | 17.3 | -4.1 [-5.6, -2.8] | -3.6 [-5.1, -2.3] |
+| Unseen year | 17.0 | 19.0 | -1.9 [-3.0, -0.9] | -1.0 [-2.1, +0.1] |
+| District and neighbours | 16.5 | 19.3 | -2.8 [-5.1, -0.9] | -0.7 [-2.1, +0.7] |
+| Unseen state | 17.0 | 18.8 | -1.8 [-3.2, -0.2] | -0.1 [-2.1, +1.8] |
+| Unseen year and state | 18.9 | 20.1 | -1.2 [-2.5, +0.2] | +0.2 [-1.5, +1.9] |
 
-Boosting leads clearly on random folds, unseen years and buffered districts. With a
-state held out, or a year and a state, the lead could be zero. An earlier version of
+Boosting leads clearly in the first four schemes. With a year and a state held out
+the lead could be zero. An earlier version of
 this section resampled seasons only and claimed a lead in every scheme.
 
 This was predicted, on the reasoning that ridge can only add a fixed amount per
@@ -1128,23 +1169,23 @@ had already estimated the result, so none of this was predicted in advance.
 
 | RMSE | County history | Satellite | Satellite and irrigation | Average of history and satellite |
 |---|---|---|---|---|
-| 2022 to 2024 | 20.7 | 21.3 | 20.4 | 18.6 |
-| Random folds | 24.8 | 14.8 | 13.6 | 17.1 |
-| Year held out | 25.1 | 19.1 | 17.5 | 19.9 |
-| Year held out, without 2012 | 19.8 | 18.0 | 16.9 | 16.9 |
-| 2012 only | 59.6 | 29.4 | 23.4 | 41.6 |
+| 2022 to 2024 | 20.7 | 21.2 | 20.6 | 18.5 |
+| Random folds | 24.8 | 14.4 | 13.1 | 16.9 |
+| Year held out | 25.1 | 18.7 | 17.0 | 19.6 |
+| Year held out, without 2012 | 19.8 | 17.8 | 16.6 | 16.8 |
+| 2012 only | 59.6 | 28.1 | 21.8 | 40.6 |
 
 **On 2022 to 2024 the satellite model did not beat county history.** The
-difference is +0.6 [-2.0, +3.1]. Their plain average was better than either, by 2.7
-[1.4, 3.9] against the satellite model and 2.1 [0.5, 3.5] against history. These
+difference is +0.5 [-1.9, +2.8]. Their plain average was better than either, by 2.7
+[1.4, 3.9] against the satellite model and 2.2 [0.7, 3.5] against history. These
 intervals resample the eight states and say nothing about other seasons. History
 was better in Iowa, Illinois, Indiana, Missouri and South Dakota, and the
 satellite model in Nebraska, Minnesota and Ohio.
 
 **The satellite matters most when a season is unusual.** In 2012 history
 overestimated by 48 bushels, because nothing in a county's past says a drought is
-under way. The satellite model halved that error, and averaging history back in
-made it worse by 12.1 [4.8, 17.9]. The best mix therefore depends on the season,
+under way. The satellite model more than halved that error, and averaging history back in
+made it worse by 12.5 [5.0, 18.6]. The best mix therefore depends on the season,
 and choosing the weights was not tried.
 
 **Where a state or district is held out there is no history to use,** so this
@@ -1155,14 +1196,14 @@ forecaster would not have. Trained only on earlier years, 2014 to 2021:
 
 | RMSE | All eight seasons | Without 2014 |
 |---|---|---|
-| Satellite, one year held out | 17.7 | 17.6 |
-| Satellite, earlier years only | 20.2 | 18.6 |
+| Satellite, one year held out | 17.5 | 17.4 |
+| Satellite, earlier years only | 19.8 | 18.3 |
 | County history, earlier years only | 25.6 | 20.5 |
-| Average, earlier years only | 20.8 | 17.2 |
+| Average, earlier years only | 20.7 | 17.1 |
 
 Much of the gap comes from 2014, whose model had six training seasons, one of them
 2012. The held-out-year scores elsewhere in this document are optimistic for a real
-forecast by 1 to 2.5 bushels on this evidence.
+forecast by 1 to 2.3 bushels on this evidence.
 
 ### Does weather help?
 
@@ -1174,36 +1215,36 @@ different season, with one swap of seasons for all counties.
 
 | RMSE | Satellite | With weather | With the wrong season's weather | Weather alone |
 |---|---|---|---|---|
-| Random folds | 14.8 | 12.7 | 12.9 | 19.8 |
-| Unseen year | 19.1 | 18.5 | 19.3 | 28.8 |
-| Unseen state | 20.4 | 18.8 | 18.9 | 28.8 |
-| Unseen year and state | 22.0 | 21.1 | 21.6 | 31.6 |
-| 2022 to 2024 | 21.4 | 21.6 | 19.8 | 30.6 |
+| Random folds | 14.4 | 12.3 | 12.4 | 19.8 |
+| Unseen year | 18.7 | 18.5 | 18.7 | 28.8 |
+| Unseen state | 20.0 | 18.7 | 18.6 | 28.8 |
+| Unseen year and state | 21.6 | 21.0 | 21.1 | 31.6 |
+| 2022 to 2024 | 21.2 | 21.5 | 19.5 | 30.6 |
 
 **Weather works as a label for the season.** On random folds and in an unseen state,
-the wrong season's weather helps almost as much as the right one. All counties in a
+the wrong season's weather helps about as much as the right one. All counties in a
 season share the same swap, so the numbers still identify the season, and other rows
 from it are in training. With the year held out that route is closed. The gain from
-real weather is then -0.6 [-2.5, +0.7] for an unseen year and -0.9 [-2.9, +0.7] for an
+real weather is then -0.3 [-2.1, +0.9] for an unseen year and -0.5 [-2.1, +0.8] for an
 unseen year and state, with seasons and states resampled.
 
-**What gain there is comes from 2012.** That year's error fell from 29.5 to 24.3.
-Without 2012 the unseen-year error did not change (18.0).
+**What gain there is comes from 2012.** That year's error fell from 28.1 to 24.3.
+Without 2012 the unseen-year error did not improve (17.8 against 17.9).
 
 **Ten swaps.** On 2022 to 2024 the first wrong season beat the right one, which
 prompted a check with ten different swaps:
 
 | RMSE with weather added | Real weather | Ten wrong seasons, mean (range) | Real better than |
 |---|---|---|---|
-| Unseen year | 18.5 | 18.9 (18.1 to 19.9) | 7 of 10 |
-| Unseen year, without 2012 | 18.0 | 17.9 (17.3 to 19.0) | 3 of 10 |
-| 2022 to 2024 | 21.6 | 21.4 (20.5 to 22.2) | 5 of 10 |
-| Unseen year, with irrigation | 17.5 | 17.7 (17.1 to 18.7) | 6 of 10 |
-| 2022 to 2024, with irrigation | 18.8 | 20.6 (19.3 to 21.6) | 10 of 10 |
+| Unseen year | 18.5 | 18.4 (17.7 to 19.4) | 4 of 10 |
+| Unseen year, without 2012 | 17.9 | 17.6 (17.1 to 18.8) | 3 of 10 |
+| 2022 to 2024 | 21.5 | 21.4 (20.5 to 22.5) | 4 of 10 |
+| Unseen year, with irrigation | 17.2 | 17.1 (16.5 to 18.2) | 5 of 10 |
+| 2022 to 2024, with irrigation | 19.2 | 20.6 (19.3 to 21.5) | 10 of 10 |
 
 The last row is the exception: with irrigated share in the model, real weather beat
 all ten swaps on 2022 to 2024, and averaged with county history it gave the lowest
-error in this project for those seasons (17.5). It did not stand out in the same way
+error in this project for those seasons (17.6). It did not stand out in the same way
 inside the record, and it is one good row among several tried, so it is a lead to
 test on new seasons and not a result to rely on.
 
@@ -1211,7 +1252,7 @@ test on new seasons and not a result to rely on.
 for the wrong reason, a small one in an unseen year mostly from 2012, weather alone
 much worse than the satellite, and no gain from the wrong season in an unseen year.
 One was wrong. Weather was expected to reduce the overestimate of 2022 and 2023, and
-it rose from about 14 to 15 bushels.
+it rose from about 14 to 16 bushels.
 
 The weather is one point per county from a coarse grid, and six seasonal totals say
 nothing about short dry spells or about how much water the soil holds. This tests
@@ -1227,6 +1268,12 @@ Kept here because each one changed a number.
   only in leap years. Left in, it would have added an extra value to every leap
   year's season integral, and 2012 is a leap year. Every year is now cut to the
   same fourteen composites.
+- **Counties on a tile edge.** 80 counties were measured from one side of a MODIS
+  tile edge, often the smaller. Measuring them in full lowered the main errors by 0.1
+  to 0.8 bushels and removed one finding: tuning on held-out folds had appeared to
+  improve the held-out score by 0.6, and on the corrected data it does not. It also
+  weakened the irrigation gain on 2022 to 2024. See "Counties that cross a satellite
+  tile edge".
 - **The missing baseline.** Until an external review, every model was compared with
   a trend line and none with a county's own past yields. Adding that changed the
   main claim about what the satellite contributes.
@@ -1280,14 +1327,6 @@ Kept here because each one changed a number.
   change given how consistently each kind of tuning chose.
 - **Counties with published yields only.** NASS withholds county estimates where
   too few farms report, and those counties are not random.
-- **One MODIS tile per county.** Each county is read from the first tile that
-  matches it. 75 of 722 counties have more than 1% of their area outside any single
-  tile, and 31 have more than 25% (`06b_tile_coverage.py`), so their NDVI
-  describes only part of the county. The first match was often the smaller side:
-  pixel counts saved by the extraction show 46 of the 80 counties touching an edge
-  measured from less than half their pixels in 2020, and 28 from less than a quarter.
-  `33_split_masks.py` and `34_split_ndvi.py` measure every side and add them up.
-  The results here do not use them yet.
 - **Weather inputs are simple.** Six seasonal averages and totals from a coarse grid,
   with no soil information.
 
@@ -1350,6 +1389,8 @@ NASS_API_KEY=your_key_here
 | `05_build_corn_masks.py` | Corn fraction per MODIS pixel, every county-year | about 8 hours |
 | `05b_verify_masks.py` | Check the masks against the probe (optional) | seconds |
 | `06_extract_ndvi.py --all` | Corn-weighted NDVI per county and composite | about 11 hours |
+| `33_split_masks.py` (cdl environment) | Corn masks for every side of counties on a tile edge, 2008 to 2024 | about an hour |
+| `34_split_ndvi.py`, then `34_split_ndvi.py --join` | NDVI for those counties in full. Needs 06 for 2008 to 2024 | about 2.5 hours |
 | `07_features.py` | Curve and phenology features, joined to yields | about a minute |
 | `08a_probe_power.py` | One NASA POWER request (optional) | seconds |
 | `08_fetch_radiation.py` | Daily radiation and weather per county | about 30 minutes |
@@ -1362,7 +1403,7 @@ NASS_API_KEY=your_key_here
 | `20_inseason_lue.py` | Light use efficiency in season, with expected light for the rest | a few minutes |
 | `06_extract_ndvi.py --years 2009-2021 --mask-lag 1` | NDVI weighted with the previous year's corn map | about 10 hours |
 | `07_features.py --years 2009-2021 --ndvi-dir data/ndvi_lag1 --out data/model_table_lag1.parquet` | Features from it | about a minute |
-| `21_inseason_lagmask.py` | In-season test with last year's corn map against this year's | a few minutes |
+| `21_inseason_lagmask.py` | In-season test with last year's corn map against this year's. Needs a table from the first extraction: `07_features.py --ndvi-dir data/ndvi --out data/one_tile/model_table.parquet` | a few minutes |
 | `25_spatial_uncertainty.py` | Intervals carrying spatial as well as seasonal uncertainty | under a minute |
 | `15_out_of_time.py --common-counties` | The same out-of-time test on the 410 counties published in all three seasons | seconds |
 | `26_prediction_intervals.py` | Quantile gradient boosting, and how often its 80% interval is right | about 5 minutes |
@@ -1372,7 +1413,8 @@ NASS_API_KEY=your_key_here
 | `30_irrigation_future.py` | Irrigated share on 2022 to 2024, and in ridge regression | about a minute |
 | `31_county_history.py` | County history as a baseline, forward-only scores, intervals on 2022 to 2024, irrigation with states resampled | about a minute |
 | `32_weather.py`, then `32_weather.py --swaps` | Weather as a model input, against weather from the wrong season | about 6 and 5 minutes |
-| `06b_tile_coverage.py` | Share of each county inside its best MODIS tile | seconds |
+| `06b_tile_coverage.py` | Share of each county inside its best MODIS tile (optional) | seconds |
+| `35_split_effect.py`, `36_rebuild.py` | How the correction was measured and applied. A fresh build does not need them | about 6 and 110 minutes |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
 ### Tests

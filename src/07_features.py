@@ -67,7 +67,9 @@ import pandas as pd
 from runlog import tee_to
 
 ROOT = Path(__file__).resolve().parent.parent
-NDVI_DIR = ROOT / "data" / "ndvi"
+# Counties crossing a MODIS tile edge measured in full (33 and 34). The
+# one-tile version is still in data/ndvi.
+NDVI_DIR = ROOT / "data" / "ndvi_joined"
 MASK_DIR = ROOT / "data" / "masks"
 YIELDS = ROOT / "data" / "nass_corn_yields.csv"
 OUT = ROOT / "data" / "model_table.parquet"

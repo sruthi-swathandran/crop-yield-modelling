@@ -90,15 +90,15 @@
       721 Corn Belt counties, root mean squared error in bushels per acre:</p>
     <table>
       <tr><th>How the model was tested</th><th>Error</th></tr>
-      <tr><td>Random split, what most papers report</td><td>14.8</td></tr>
-      <tr><td>One district held out</td><td>16.6</td></tr>
-      <tr><td>One season held out</td><td>19.1</td></tr>
-      <tr><td>A district and its neighbours held out</td><td>19.6</td></tr>
-      <tr><td>One state held out</td><td>20.4</td></tr>
-      <tr><td>A season and a state held out</td><td>22.0</td></tr>
+      <tr><td>Random split, the usual way</td><td>14.4</td></tr>
+      <tr><td>One district held out</td><td>16.4</td></tr>
+      <tr><td>One season held out</td><td>18.7</td></tr>
+      <tr><td>A district and its neighbours held out</td><td>19.3</td></tr>
+      <tr><td>One state held out</td><td>20.0</td></tr>
+      <tr><td>A season and a state held out</td><td>21.6</td></tr>
     </table>
-    <p>Against a mean yield of 161. A random split reports 48% less error than
-      the hardest scheme, which is closest to how such a model would be used.
+    <p>Against a mean yield of 161. The hardest scheme has 49% more error than
+      the random split, and is closest to how such a model would be used.
       Full method and findings:
       <a href="https://github.com/sruthi-swathandran/crop-yield-modelling">the
       repository</a>.</p>
@@ -241,7 +241,7 @@ function drawStat() {
     const [m] = rmse(rows.map(r => [r[0], r[1]])), [s, n] = rmse(rows.map(r => [r[0], r[2]]));
     el.innerHTML = n ? `<div class="big">${state.year}: MODIS ${fmt(m)} &middot; Sentinel-2 ${fmt(s)}</div>
       <div>RMSE over ${n} Iowa counties, a year and a district held out.</div>
-      <div class="note">Across 2017 to 2023 the two sensors were within 0.7 bushels. 2024, a record crop,
+      <div class="note">Across 2017 to 2023 the two sensors were within 1 bushel. 2024, a record crop,
       is the one season where they part.</div>`
       : `<div class="big">${state.year}</div><div class="note">Sentinel-2 comparison covers 2017 to 2024.</div>`;
     return;

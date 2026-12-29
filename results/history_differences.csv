@@ -1,21 +1,21 @@
 test,resampled,comparison,difference,lo95,hi95,clear
-2022 to 2024,states,satellite minus history,0.6230609684195016,-1.9743487744748902,3.090822458817806,no
-2022 to 2024,states,average minus satellite,-2.7251649413081616,-3.938523386180624,-1.417815681455476,yes
-2022 to 2024,states,average minus history,-2.10210397288866,-3.511209512267587,-0.49865970161373857,yes
-2022 to 2024,states,average + irrigation minus average,-0.33568707413012433,-1.297264521543666,0.29355111324611793,no
-random folds,seasons and states,satellite minus history,-9.966309934775198,-19.191854801985613,-3.5166749752599498,yes
-random folds,seasons and states,average minus satellite,2.2566342646111703,-0.49129122228743033,6.2983152563852265,no
-random folds,seasons and states,average minus history,-7.709675670164028,-13.09337216409965,-3.91387673928602,yes
-random folds,seasons and states,average + irrigation minus average,-0.4443886504937673,-0.836779366575308,-0.09412054238719786,yes
-year held out,seasons and states,satellite minus history,-5.9741565483146,-13.486701736519212,-0.16993731879659169,yes
-year held out,seasons and states,average minus satellite,0.7579179973859347,-2.0791123064869557,4.469075712064466,no
-year held out,seasons and states,average minus history,-5.216238550928665,-9.102538664418457,-2.1205636708646147,yes
-year held out,seasons and states,average + irrigation minus average,-0.6569132850726902,-1.3593596887026655,-0.1313615528052739,yes
-"year held out, without 2012",seasons and states,satellite minus history,-1.804086973418105,-3.946642153095486,0.47598914726372693,no
-"year held out, without 2012",seasons and states,average minus satellite,-1.0767529750479419,-2.4931690711164727,0.12668587440548243,no
-"year held out, without 2012",seasons and states,average minus history,-2.880839948466047,-4.013688375924221,-1.8454472904483188,yes
-"year held out, without 2012",seasons and states,average + irrigation minus average,-0.3424146235436005,-0.7560646531244501,-0.06327936661388893,yes
-"year held out, 2012 only",states,satellite minus history,-30.20006115360332,-41.113861409857826,-17.197058007905998,yes
-"year held out, 2012 only",states,average minus satellite,12.14080365005228,4.833769726814715,17.934288879495384,yes
-"year held out, 2012 only",states,average minus history,-18.059257503551038,-23.20312360722964,-11.885574392251671,yes
-"year held out, 2012 only",states,average + irrigation minus average,-2.4979127797733796,-3.9231656194323783,-0.9744065900735376,yes
+2022 to 2024,states,satellite minus history,0.49245328755712947,-1.933616079312139,2.8150786126376524,no
+2022 to 2024,states,average minus satellite,-2.6816456095573074,-3.9322791841547478,-1.3753761328811684,yes
+2022 to 2024,states,average minus history,-2.189192322000178,-3.474771183301483,-0.7190420929633191,yes
+2022 to 2024,states,average + irrigation minus average,-0.23746889625050116,-1.2449950003744341,0.3929873078615584,no
+random folds,seasons and states,satellite minus history,-10.366794547653274,-19.697348285396913,-3.8159445402116146,yes
+random folds,seasons and states,average minus satellite,2.501546948415136,-0.33015041773277376,6.640327618740384,no
+random folds,seasons and states,average minus history,-7.865247599238138,-13.225792241773469,-4.027546489681443,yes
+random folds,seasons and states,average + irrigation minus average,-0.4555200379672897,-0.8630100695079744,-0.0984270512723262,yes
+year held out,seasons and states,satellite minus history,-6.350484522276329,-14.018521405366897,-0.39741850340885787,yes
+year held out,seasons and states,average minus satellite,0.911173870204447,-1.9333666445774513,4.754527626305193,no
+year held out,seasons and states,average minus history,-5.439310652071882,-9.505791134735215,-2.2033222130257473,yes
+year held out,seasons and states,average + irrigation minus average,-0.7081129053491502,-1.4288077193946158,-0.15241103026788186,yes
+"year held out, without 2012",seasons and states,satellite minus history,-2.059153956593889,-4.240309012917561,0.2628749981578084,no
+"year held out, without 2012",seasons and states,average minus satellite,-0.9135159865455336,-2.334668547561376,0.3372655238703844,no
+"year held out, without 2012",seasons and states,average minus history,-2.9726699431394223,-4.108326216614064,-1.9257310815561521,yes
+"year held out, without 2012",seasons and states,average + irrigation minus average,-0.36751291346164905,-0.7818215315340514,-0.0711136403427637,yes
+"year held out, 2012 only",states,satellite minus history,-31.549287331812284,-42.6357231790144,-18.229269535744564,yes
+"year held out, 2012 only",states,average minus satellite,12.521630324093632,4.983336203964599,18.63216084418076,yes
+"year held out, 2012 only",states,average minus history,-19.027657007718652,-24.310731126701658,-12.602448149262036,yes
+"year held out, 2012 only",states,average + irrigation minus average,-2.7273274418002202,-4.123883334608776,-1.1920987552848463,yes

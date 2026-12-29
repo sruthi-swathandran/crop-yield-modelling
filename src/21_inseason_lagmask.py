@@ -70,7 +70,9 @@ def main() -> None:
     if not LAG_TABLE.exists():
         raise SystemExit("no lagged table yet; run 06 with --mask-lag 1 and 07 first")
     years = range(2009, 2022)
-    cur = prep(ROOT / "data" / "model_table.parquet", years)
+    # Last year's masks were only ever extracted one tile per county, so the
+    # comparison needs this year's table made the same way.
+    cur = prep(ROOT / "data" / "one_tile" / "model_table.parquet", years)
     lag = prep(LAG_TABLE, years)
     keys = cur[["fips", "year"]].merge(lag[["fips", "year"]], on=["fips", "year"])
     cur = keys.merge(cur, on=["fips", "year"]).reset_index(drop=True)
