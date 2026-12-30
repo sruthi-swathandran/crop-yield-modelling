@@ -3,6 +3,8 @@ Corn masks for every piece of the counties that cross a MODIS tile edge.
 
     python src/33_split_masks.py --probe     three counties, one year, timed
     python src/33_split_masks.py             all 80 counties, 2008 to 2024
+    python src/33_split_masks.py --every-county 2024-2025
+                                             all 742, to data/masks_full, for 37
 
 Runs in the cropyield-cdl environment. Finished years are skipped, so a
 run that stops can be started again.
@@ -67,6 +69,8 @@ def piece_masks(corn, transform, found):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", action="store_true")
+    ap.add_argument("--every-county", metavar="YEARS",
+                    help="every county for these years, such as 2024-2025")
     args = ap.parse_args()
     tee_to("split_masks")
     m14 = importlib.import_module("14_build_masks_recent")
@@ -74,12 +78,20 @@ def main() -> None:
     found = {r.fips: tg.pieces(r.geometry) for r in counties.itertuples()}
     split = counties[counties.fips.map(lambda f: len(found[f]) > 1)]
     print(f"counties crossing a tile edge: {len(split)} of {len(counties)}")
+    outdir, years = OUTDIR, [2021] if args.probe else list(YEARS)
+    if args.every_county:
+        a, b = (int(x) for x in args.every_county.split("-"))
+        split, outdir, years = counties, ROOT / "data" / "masks_full", list(range(a, b + 1))
+        print(f"every county: {len(split)}, years {years}")
     ds = m14.open_cdl()
-    OUTDIR.mkdir(parents=True, exist_ok=True)
-    years = [2021] if args.probe else list(YEARS)
+    have = set(int(y) for y in ds.year.values)
+    if not set(years) <= have:
+        raise SystemExit(f"no crop map for {sorted(set(years) - have)}; the source "
+                         f"holds {min(have)} to {max(have)}")
+    outdir.mkdir(parents=True, exist_ok=True)
     if args.probe:
         split = split.head(3)
-    todo = [y for y in years if args.probe or not (OUTDIR / f"corn_{y}.npz").exists()]
+    todo = [y for y in years if args.probe or not (outdir / f"corn_{y}.npz").exists()]
     print(f"years to build: {todo}")
     t0, done = time.time(), 0
     for y in todo:
@@ -104,7 +116,7 @@ def main() -> None:
                       f"   corn {area30 / 1e6:.0f} km2, {area250 / 1e6:.0f} after gridding",
                       flush=True)
         if not args.probe:
-            np.savez_compressed(OUTDIR / f"corn_{y}.npz", **masks)
+            np.savez_compressed(outdir / f"corn_{y}.npz", **masks)
             print(f"  {y} written: {len(masks)} pieces", flush=True)
     if args.probe:
         per = (time.time() - t0) / done

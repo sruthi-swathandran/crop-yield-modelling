@@ -233,7 +233,7 @@ MODIS arrives in square tiles, and 80 of the 742 counties extracted touch more t
 one. The first extraction read each county from a single tile, the first one that
 matched, and that was often the smaller side: of 1,288 county-years for these
 counties, 767 were measured from less than half the county and 463 from less than a
-quarter. An external review raised the problem, and pixel counts saved by the
+quarter. An AI-assisted review raised the problem, and pixel counts saved by the
 extraction showed how large it was.
 
 `33_split_masks.py` and `34_split_ndvi.py` measure each side in its own tile and add
@@ -1161,7 +1161,7 @@ once per fold, so a different draw would move these figures somewhat.
 
 ### What does the satellite add to a county's history?
 
-An external review of this project pointed out that its models had only been
+An AI-assisted review of this project pointed out that its models had only been
 compared with a trend line, which gives every county the same yield.
 `31_county_history.py` adds a fairer rival with no satellite data: the trend plus
 each county's own average distance from it over the training years. The reviewer
@@ -1274,7 +1274,7 @@ Kept here because each one changed a number.
   improve the held-out score by 0.6, and on the corrected data it does not. It also
   weakened the irrigation gain on 2022 to 2024. See "Counties that cross a satellite
   tile edge".
-- **The missing baseline.** Until an external review, every model was compared with
+- **The missing baseline.** Until an AI-assisted review, every model was compared with
   a trend line and none with a county's own past yields. Adding that changed the
   main claim about what the satellite contributes.
 - **The irrigation intervals.** First computed by resampling seasons only, which

@@ -17,7 +17,7 @@ Writes  results/history_scores.csv, results/history_differences.csv
 
 WHY THIS EXISTS
 ---------------
-An external review of the finished project pointed out that every model
+An AI-assisted review of the finished project pointed out that every model
 had been compared with a trend line, which gives all counties the same
 yield. A fairer rival is each county's own past: its average distance
 from the trend over the training years, added to the trend. It uses no
