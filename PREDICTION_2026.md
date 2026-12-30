@@ -184,3 +184,11 @@ The published version is tagged `prediction-2026-rules` in this repository.
   Boosting overestimated by 10 bushels with the older map and 17 with the newer one,
   the fourth season running that it has run high. The model and the range do not
   change.
+- **30 December 2026, the sun's angle: 2026 is well outside what was tested.** Over the
+  corn in these counties, in the two midsummer composites, the sun averaged 33.4 degrees
+  from overhead in 2024, 37.2 in 2025 and 43.5 in 2026 (`src/43_sun_angle.py`). The shift
+  is similar in all eight states. The rehearsal on 2025 was itself past the previous
+  furthest season. How a sun this low changes NDVI over corn was not measured here, and
+  in 2025 boosting overestimated by about 10 bushels. As the rules say, nothing is
+  adjusted. The satellite half of the 2026 prediction deserves less trust than the
+  scores above suggest.

@@ -71,6 +71,7 @@ def main() -> None:
             if den > 0:
                 rows.append((year, comp, st, fips, num / den))
     d = pd.DataFrame(rows, columns=["year", "composite", "state", "fips", "sun_zenith"])
+    d["sun_zenith"] = d.sun_zenith.astype("float64")
     y = d.groupby("year").sun_zenith.agg(["mean", "min", "max"]).round(1)
     print("\n--- degrees from overhead, midsummer, mean over counties ---")
     print(y.to_string())
