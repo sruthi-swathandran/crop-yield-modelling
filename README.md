@@ -56,15 +56,20 @@ down before a test ran, METHODS.md reports it beside the result, right or wrong.
 
 ## A prediction on record
 
-County corn yields for 2026 will be predicted here before USDA publishes them, which
-it does between late February and mid-May 2027. [The rules](PREDICTION_2026.md) were
-fixed on 30 December 2026, before the model had been run on 2025 or 2026. Independent
-copies from that day:
-[the rules](https://web.archive.org/web/20261230051354/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026-rules/PREDICTION_2026.md),
-[the code version](https://web.archive.org/web/20261230051751/https://github.com/sruthi-swathandran/crop-yield-modelling/commit/95e38ab454d83861e6d9492576810f5ab901cd7b).
+**[County corn yields for 2026](predictions/)**, predicted on 30 December 2026 for 722
+counties, before USDA published any. [The rules](PREDICTION_2026.md), including how it
+will be scored and what counts as a tie, were fixed first. USDA publishes county yields
+between late February and mid-May 2027.
 
-The same steps were rehearsed on 2025. The prediction's error was 14.7 bushels against
-15.8 for county history alone, a gap that could be zero, so the rules call it a tie.
+Rehearsed on 2025, the prediction's error was 14.7 bushels against 15.8 for county
+history alone, a gap that could be zero, so the rules call it a tie. The 2026 images were
+taken with a much lower sun than any season tested, and the prediction may run high.
+
+Independent copies from the same day:
+[the rules](https://web.archive.org/web/20261230051354/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026-rules/PREDICTION_2026.md),
+[their code version](https://web.archive.org/web/20261230051751/https://github.com/sruthi-swathandran/crop-yield-modelling/commit/95e38ab454d83861e6d9492576810f5ab901cd7b),
+[the predictions](https://web.archive.org/web/20261230104541/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026/predictions/corn_2026.csv),
+[their checksum](https://web.archive.org/web/20261230104627/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026/predictions/corn_2026.json).
 
 ## How it works
 

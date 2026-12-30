@@ -192,3 +192,9 @@ The published version is tagged `prediction-2026-rules` in this repository.
   in 2025 boosting overestimated by about 10 bushels. As the rules say, nothing is
   adjusted. The satellite half of the 2026 prediction deserves less trust than the
   scores above suggest.
+- **30 December 2026, 10:23 UTC, the predictions published:** 722 counties, in
+  `predictions/corn_2026.csv`, tag `prediction-2026`, SHA-256 beginning `b97e883b`, made
+  with code version `1e72e57`. Archived the same hour: [the file](https://web.archive.org/web/20261230104541/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026/predictions/corn_2026.csv),
+  [its checksum](https://web.archive.org/web/20261230104627/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026/predictions/corn_2026.json). No USDA county yield for 2026 had been published.
+- **30 December 2026, the scoring script written:** `src/44_score_2026.py`, before any
+  2026 county yield was known.

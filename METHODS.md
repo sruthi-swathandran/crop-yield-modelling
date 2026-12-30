@@ -1472,6 +1472,7 @@ NASS_API_KEY=your_key_here
 | `39_map_rule.py` | Cost of predicting with last year's corn map, and the range for 2026 | under a minute |
 | `40_predict_2026.py` | The 2025 rehearsal and the 2026 prediction, by the rules in PREDICTION_2026.md | under a minute each |
 | `42_nass_other_routes.py` (or `41_nass_bulk.py`) | 2025 yields when the USDA site refuses the connection | under a minute |
+| `44_score_2026.py --downloaded DATE` | Score the 2026 predictions once USDA publishes | seconds |
 | `43_sun_angle.py` | Sun angle in the 2025 and 2026 images | under a minute |
 | `35_split_effect.py`, `36_rebuild.py` | How the correction was measured and applied. A fresh build does not need them | about 6 and 110 minutes |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
