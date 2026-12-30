@@ -1,0 +1,13 @@
+{
+  "read_at_utc": "2026-12-30T09:26:57+00:00",
+  "state_yields": [
+    "https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt",
+    "https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt"
+  ],
+  "county_yields": "https://cdn.jsdelivr.net/gh/ProductOfAmerica/usda-county-yields@main/data",
+  "county_yields_copied_from": "https://www.nass.usda.gov/datasets/qs.crops_20261017.txt.gz",
+  "years_2022_to_2024": {
+    "compared": 1670,
+    "differ": 0
+  }
+}

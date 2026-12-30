@@ -160,3 +160,27 @@ The published version is tagged `prediction-2026-rules` in this repository.
   with irrigated share stayed at 20.6, the average without irrigated share went from
   18.5 to 18.8 and the one with weather from 17.6 to 18.0. County history uses no
   images and stayed at 20.7. The model and the range did not change.
+- **30 December 2026, where the USDA figures came from:** USDA's sites refused the
+  connection that day. The November state yields were taken from the text of its two
+  Crop Production reports (`results/usda_november_state_yields.csv`). The 2025 county
+  yields came from an open copy of USDA's bulk file dated 17 October 2026, whose 1,670
+  yields for 2022 to 2024 all equal the ones USDA had given directly
+  (`src/42_nass_other_routes.py`).
+- **30 December 2026, the rehearsal on 2025: a tie with county history.** Trained on
+  2008 to 2024, with the 2024 corn map, scored on 461 counties. Another 261 were
+  predicted and have no published yield.
+
+  | Bushels per acre | Error | Mean error | The prediction minus this |
+  |---|---|---|---|
+  | **The prediction** | **14.7** | **+4.4** | |
+  | County history | 15.8 | -1.3 | -1.1 [-2.9, +0.6], tie |
+  | Boosting | 20.4 | +9.9 | -5.7 [-8.8, -2.9], prediction better |
+  | Boosting with irrigated share | 19.3 | +10.0 | -4.6 [-6.6, -2.7], prediction better |
+  | The average with weather | 14.5 | +4.2 | +0.3 [-0.1, +0.6], tie |
+  | County history matched to USDA | 16.5 | +3.3 | -1.8 [-3.5, +0.1], tie |
+
+  The 80% range held 89% of counties, from 76% in Nebraska to 98% in Indiana. With the
+  2025 corn map the error was 15.6, so the older map did not cost anything this time.
+  Boosting overestimated by 10 bushels with the older map and 17 with the newer one,
+  the fourth season running that it has run high. The model and the range do not
+  change.

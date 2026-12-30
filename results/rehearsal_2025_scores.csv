@@ -1,0 +1,13 @@
+test,model,rmse,bias,n,never_scored
+"2025, 2024 corn map",prediction,14.7483,4.3614,461,261
+"2025, 2024 corn map",county history,15.827,-1.2529,461,261
+"2025, 2024 corn map",boosting,20.4034,9.8759,461,261
+"2025, 2024 corn map",boosting with irrigated share,19.3175,9.9756,461,261
+"2025, 2024 corn map",average with weather,14.4827,4.1728,461,261
+"2025, 2024 corn map",history matched to USDA,16.5101,3.2541,461,261
+"2025, 2025 corn map",prediction,15.6067,7.9785,461,261
+"2025, 2025 corn map",county history,15.827,-1.2529,461,261
+"2025, 2025 corn map",boosting,23.8374,17.649,461,261
+"2025, 2025 corn map",boosting with irrigated share,22.8144,17.2098,461,261
+"2025, 2025 corn map",average with weather,15.5243,7.651,461,261
+"2025, 2025 corn map",history matched to USDA,16.504,3.4778,461,261

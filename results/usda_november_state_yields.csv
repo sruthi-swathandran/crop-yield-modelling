@@ -1,0 +1,17 @@
+year,state_alpha,harvested_1000_acres,yield_bu_acre,production_1000_bu,report
+2025,IL,11000.0,221.0,2431000.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,IN,5250.0,206.0,1081500.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,IA,13000.0,216.0,2808000.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,MN,8380.0,193.0,1617340.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,MO,3630.0,178.0,646140.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,NE,10300.0,191.0,1967300.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,OH,3180.0,194.0,616920.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2025,SD,6110.0,173.0,1057030.0,https://esmis.nal.usda.gov/sites/default/release-files/795644/crop1125.txt
+2026,IL,10950.0,200.0,2190000.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,IN,5160.0,195.0,1006200.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,IA,12800.0,219.0,2803200.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,MN,8300.0,204.0,1693200.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,MO,3470.0,176.0,610720.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,NE,9610.0,184.0,1768240.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,OH,3230.0,200.0,646000.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt
+2026,SD,5840.0,153.0,893520.0,https://esmis.nal.usda.gov/sites/default/release-files/796144/crop1126.txt

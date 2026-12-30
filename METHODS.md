@@ -33,6 +33,7 @@ tested, what went wrong along the way, and how to rebuild everything.
   - [Telling the model about irrigation](#telling-the-model-about-irrigation)
   - [Does the irrigation gain last?](#does-the-irrigation-gain-last)
   - [What does the satellite add to a county's history?](#what-does-the-satellite-add-to-a-countys-history)
+  - [2025, by rules fixed in advance](#2025-by-rules-fixed-in-advance)
   - [Does weather help?](#does-weather-help)
 - [Corrections made along the way](#corrections-made-along-the-way)
 - [Limits](#limits)
@@ -1235,6 +1236,26 @@ Much of the gap comes from 2014, whose model had six training seasons, one of th
 2012. The held-out-year scores elsewhere in this document are optimistic for a real
 forecast by 1 to 2.3 bushels on this evidence.
 
+### 2025, by rules fixed in advance
+
+[PREDICTION_2026.md](PREDICTION_2026.md) fixed a model, a corn map, a range and a scoring
+rule before anything was run on 2025. The published number is the average of county
+history and boosting with irrigated share, trained on 2008 to 2024 and using the 2024
+corn map. On the 461 counties with a published 2025 yield its error was 14.7 bushels,
+against 15.8 for county history alone. The gap, -1.1 [-2.9, +0.6] with states resampled,
+includes zero, so by the rule it is a tie. The full table is in that file.
+
+**The satellite model ran high again.** Boosting alone scored 20.4 and overestimated by
+9.9 bushels. With the 2025 corn map, the way every other season here is scored, it
+overestimated by 17.6 and scored 23.8. It also overestimated
+2022, 2023 and 2024, by 14, 14 and 8 bushels, when trained on 2008 to 2021. The averaging limits the damage and
+does not remove the cause, which is not established. Terra's drift, a yield trend
+extended too far and seasons unlike the training years are all candidates.
+
+**The older corn map scored better this time, which should not be expected again.** It
+lowered mean NDVI in June by about 0.06, and the predictions came out lower in a season
+when they were too high.
+
 ### Does weather help?
 
 `32_weather.py` adds six numbers per county and season: mean daily maximum
@@ -1450,6 +1471,8 @@ NASS_API_KEY=your_key_here
 | `33_split_masks.py --every-county 2024-2025` (cdl environment), `37_appeears_ndvi.py --check`, `38_fill_2024.py` | Restore the August 2024 image from NASA's archive | about 90 minutes |
 | `39_map_rule.py` | Cost of predicting with last year's corn map, and the range for 2026 | under a minute |
 | `40_predict_2026.py` | The 2025 rehearsal and the 2026 prediction, by the rules in PREDICTION_2026.md | under a minute each |
+| `42_nass_other_routes.py` (or `41_nass_bulk.py`) | 2025 yields when the USDA site refuses the connection | under a minute |
+| `43_sun_angle.py` | Sun angle in the 2025 and 2026 images | under a minute |
 | `35_split_effect.py`, `36_rebuild.py` | How the correction was measured and applied. A fresh build does not need them | about 6 and 110 minutes |
 | `22_export_web.py` | Writes `docs/` data for the interactive map and the Streamlit app | seconds |
 
