@@ -281,7 +281,8 @@ def fig_s2(out):
     ax.bar(x + 0.2, r.s2, 0.4, color="#009E73", label="Sentinel-2, 20 m")
     ax.set_xticks(x, [str(y) for y in r.index])
     ax.set_ylabel("RMSE, bu/acre")
-    ax.legend(frameon=False, loc="upper left")
+    ax.legend(frameon=False, loc="upper center", ncol=2)
+    ax.set_ylim(0, 1.18 * r.to_numpy().max())
     ax.grid(axis="y", color="#eeeeee")
     ax.set_title(f"Each Iowa season held out in turn: with {worst} held out, MODIS errs by "
                  f"{r.loc[worst, 'modis']:.0f} and Sentinel-2 by {r.loc[worst, 's2']:.0f};\n"

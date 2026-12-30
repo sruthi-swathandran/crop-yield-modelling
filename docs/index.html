@@ -241,8 +241,8 @@ function drawStat() {
     const [m] = rmse(rows.map(r => [r[0], r[1]])), [s, n] = rmse(rows.map(r => [r[0], r[2]]));
     el.innerHTML = n ? `<div class="big">${state.year}: MODIS ${fmt(m)} &middot; Sentinel-2 ${fmt(s)}</div>
       <div>RMSE over ${n} Iowa counties, a year and a district held out.</div>
-      <div class="note">Across 2017 to 2023 the two sensors were within 1 bushel. 2024, a record crop,
-      is the one season where they part.</div>`
+      <div class="note">Over the eight seasons MODIS was ahead by about 1.5 bushels, a lead that
+      could be zero.</div>`
       : `<div class="big">${state.year}</div><div class="note">Sentinel-2 comparison covers 2017 to 2024.</div>`;
     return;
   }

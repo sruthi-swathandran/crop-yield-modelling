@@ -1,21 +1,21 @@
 sample,scheme,comparison,difference,lo95,hi95,clear
-every county,future,gbm + share minus gbm,-0.5398361475227915,-1.2692987588498559,0.1202363653222143,no
-every county,future,gbm + shuffled minus gbm,-0.24563391038534377,-0.4226414165208456,-0.08040161235098087,yes
-every county,future,ridge + share minus ridge,-0.38451677104157866,-0.9879695934007635,0.19154977631470763,no
-every county,future,gbm minus ridge,-1.6749706734209333,-2.731365233951718,-0.6688606447315462,yes
-every county,future,gbm + share minus ridge + share,-1.8302900499021462,-2.9030929507156715,-0.7109786101586191,yes
-every county,future_state,gbm + share minus gbm,-1.5167637379648014,-2.5281381068603643,-0.6097666283128585,yes
-every county,future_state,gbm + shuffled minus gbm,-0.13153638511469268,-0.3245434318724971,0.06375148060917261,no
-every county,future_state,ridge + share minus ridge,-0.664631183492375,-1.3725235847805446,0.05623623888783265,no
-every county,future_state,gbm minus ridge,-0.5827352560609,-1.7735463985391808,0.5999488595938589,no
-every county,future_state,gbm + share minus ridge + share,-1.4348678105333263,-2.7102518418865347,-0.1543696632367694,yes
-common counties,future,gbm + share minus gbm,-0.45219562214249365,-1.2276792636252485,0.29353163708650615,no
-common counties,future,gbm + shuffled minus gbm,-0.2242837132606752,-0.4149932296894484,-0.042622662400163366,yes
-common counties,future,ridge + share minus ridge,-0.4009381478796463,-1.1465760139766576,0.31790748219052195,no
-common counties,future,gbm minus ridge,-2.0125532007939633,-3.1908882325844,-0.9331872132974446,yes
-common counties,future,gbm + share minus ridge + share,-2.0638106750568106,-3.3126569718073093,-0.7778901305753524,yes
-common counties,future_state,gbm + share minus gbm,-1.3276669068884885,-2.415706190188815,-0.340963298747083,yes
-common counties,future_state,gbm + shuffled minus gbm,-0.08447987442415794,-0.2981425107076718,0.15590264463754977,no
-common counties,future_state,ridge + share minus ridge,-0.6443581950996631,-1.4749449295686012,0.18194677821703123,no
-common counties,future_state,gbm minus ridge,-0.9106366203968506,-2.2332510062655255,0.2877021171477117,no
-common counties,future_state,gbm + share minus ridge + share,-1.593945332185676,-3.054335708311289,-0.18642522382672497,yes
+every county,future,gbm + share minus gbm,-0.8475904958937264,-1.5121525531294273,-0.21868267773377578,yes
+every county,future,gbm + shuffled minus gbm,-0.23154951177214755,-0.38337561866587244,-0.08177572464103337,yes
+every county,future,ridge + share minus ridge,-0.18993540486794913,-0.6738366658205343,0.32637989579459215,no
+every county,future,gbm minus ridge,-1.35664628040578,-2.191597961775262,-0.5384092108755777,yes
+every county,future,gbm + share minus ridge + share,-2.014301371431557,-2.9177106427148076,-1.0642926698609192,yes
+every county,future_state,gbm + share minus gbm,-1.772850150511978,-2.7100920923268896,-0.9312424309373719,yes
+every county,future_state,gbm + shuffled minus gbm,0.0073476374596666005,-0.13960118920849807,0.15529706712034233,no
+every county,future_state,ridge + share minus ridge,-0.5576668680753905,-1.2248274233162368,0.15922198239166885,no
+every county,future_state,gbm minus ridge,-0.7953864140403795,-1.9057549218315644,0.24460773817178919,no
+every county,future_state,gbm + share minus ridge + share,-2.010569696476967,-3.0786544873462036,-0.9792817481139571,yes
+common counties,future,gbm + share minus gbm,-0.8715958375412107,-1.5586094505598576,-0.17513739564929307,yes
+common counties,future,gbm + shuffled minus gbm,-0.210078112819442,-0.3749129816399505,-0.05941237950797026,yes
+common counties,future,ridge + share minus ridge,-0.1421558119676689,-0.7180326176221283,0.4873176349614706,no
+common counties,future,gbm minus ridge,-1.663813036707399,-2.5750126487693237,-0.8405628201563108,yes
+common counties,future,gbm + share minus ridge + share,-2.393253062280941,-3.3178127688343833,-1.4763106975551339,yes
+common counties,future_state,gbm + share minus gbm,-1.715236171363248,-2.727751689973251,-0.772762731593283,yes
+common counties,future_state,gbm + shuffled minus gbm,0.07792040586030424,-0.08706146372723848,0.2544752805290478,no
+common counties,future_state,ridge + share minus ridge,-0.489413146658741,-1.2390363884289788,0.28733700326425,no
+common counties,future_state,gbm minus ridge,-1.2686148351698492,-2.476552900209565,-0.2568627872147802,yes
+common counties,future_state,gbm + share minus ridge + share,-2.494437859874356,-3.6349334474301047,-1.4532296791713724,yes

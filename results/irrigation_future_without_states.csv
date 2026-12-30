@@ -1,7 +1,7 @@
 scored,scheme,comparison,difference,lo95,hi95,clear
-none left out,future,gbm + share minus gbm,-0.5398361475227915,-1.2692987588498559,0.1202363653222143,no
-none left out,future_state,gbm + share minus gbm,-1.5167637379648014,-2.5281381068603643,-0.6097666283128585,yes
-without South Dakota,future,gbm + share minus gbm,0.23611355091842512,-0.15622490507684567,0.6567531165242464,no
-without South Dakota,future_state,gbm + share minus gbm,-0.31828124913218403,-0.974879583360561,0.3399192011669045,no
-without South Dakota and Nebraska,future,gbm + share minus gbm,0.4455413873575047,0.09453538005613159,0.8174318194907639,yes
-without South Dakota and Nebraska,future_state,gbm + share minus gbm,0.16155472263150017,-0.3015088676078831,0.6168272454497489,no
+none left out,future,gbm + share minus gbm,-0.8475904958937264,-1.5121525531294273,-0.21868267773377578,yes
+none left out,future_state,gbm + share minus gbm,-1.772850150511978,-2.7100920923268896,-0.9312424309373719,yes
+without South Dakota,future,gbm + share minus gbm,-0.08061385222653072,-0.4187209358269343,0.2709645972267297,no
+without South Dakota,future_state,gbm + share minus gbm,-0.5941331079963632,-1.1036804022835665,-0.14780325978501369,yes
+without South Dakota and Nebraska,future,gbm + share minus gbm,-0.14477493601839697,-0.42883542825610227,0.13141350711533017,no
+without South Dakota and Nebraska,future_state,gbm + share minus gbm,-0.44654375555427706,-0.8390496135474779,-0.11653444974730053,yes

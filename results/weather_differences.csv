@@ -19,20 +19,20 @@ both_state,weather minus satellite,10.04831112209676,5.674941261874165,15.096046
 both_state,satellite + wrong season minus satellite,-0.4411631225375636,-1.3966302195709914,0.5430404630284176,no
 both_state,satellite + irrigation + weather minus satellite + irrigation,0.27059666636702673,-0.7990723560693239,1.5528123628116945,no
 both_state,satellite + irrigation + weather minus satellite,-2.406906339071682,-4.385024588936513,-0.2153353158248244,yes
-future,satellite + weather minus satellite,0.32119780880873705,-0.8538862370341995,1.3987802466248989,no
-future,weather minus satellite,9.330253695782819,5.256706472725138,12.564510784215186,yes
-future,satellite + wrong season minus satellite,-1.6813905003350946,-3.468725363981974,-0.40376552217777173,yes
-future,satellite + irrigation + weather minus satellite + irrigation,-1.4581455539170953,-2.525378412757425,-0.4622567691612584,yes
-future,satellite + irrigation + weather minus satellite,-1.9979817014398868,-3.64763945037532,-0.42628551783510765,yes
-future_state,satellite + weather minus satellite,0.21812993438734196,-1.3012378490991765,1.539624548530508,no
-future_state,weather minus satellite,8.992796900935712,4.725406899743909,12.62887779167777,yes
-future_state,satellite + wrong season minus satellite,-1.78326496074488,-3.616375949336574,-0.3647539734831388,yes
-future_state,satellite + irrigation + weather minus satellite + irrigation,-1.0690660868938018,-2.702123858648515,0.4236644335097459,no
-future_state,satellite + irrigation + weather minus satellite,-2.585829824858603,-4.092987083941017,-1.1220744545069332,yes
+future,satellite + weather minus satellite,0.7666271130699727,-0.49563359232539367,1.8386643342917375,no
+future,weather minus satellite,9.088194296455235,4.933537849615553,12.607335832761695,yes
+future,satellite + wrong season minus satellite,-1.1394805348015709,-2.7656402521338883,-0.004562229459992497,yes
+future,satellite + irrigation + weather minus satellite + irrigation,-0.9176026927181127,-2.214801306841588,0.3276262751080172,no
+future,satellite + irrigation + weather minus satellite,-1.765193188611839,-3.6634432007235525,-0.0180665414733917,yes
+future_state,satellite + weather minus satellite,0.733438356457988,-0.35298845889765873,1.750649050126604,no
+future_state,weather minus satellite,9.154533121923262,4.431978122632229,13.522055531782275,yes
+future_state,satellite + wrong season minus satellite,-1.0476632681249,-2.872034459311589,0.23284574810877418,no
+future_state,satellite + irrigation + weather minus satellite + irrigation,-0.3623999104684472,-1.4620976351993147,0.6817040919119557,no
+future_state,satellite + irrigation + weather minus satellite,-2.1352500609804252,-3.800027905747379,-0.685824733926637,yes
 "year, without 2012",satellite + weather minus satellite,0.13419271554197465,-0.888033639027051,1.0227614326110424,no
 "year, without 2012",weather minus satellite,9.097768170790232,6.162771479143937,12.0488462748767,yes
 "year, without 2012",satellite + wrong season minus satellite,0.0034606880477490165,-1.0158063961425718,0.9739451190523962,no
 "year, without 2012",satellite + irrigation + weather minus satellite + irrigation,0.23984409371227855,-0.5235246882620092,1.2010039240693848,no
 "year, without 2012",satellite + irrigation + weather minus satellite,-0.9452881073610229,-2.3610278256122474,0.5221791851668652,no
-"future, with history",average with satellite + weather minus average with satellite,0.22809393730724636,-0.4250161593250564,0.8490341372486551,no
-"future, with history",average with satellite + irrigation + weather minus average with satellite,-0.8891745246251439,-1.8032413991844467,-0.1030112649509616,yes
+"future, with history",average with satellite + weather minus average with satellite,0.30518439521245355,-0.24920805772161359,0.8296807804204491,no
+"future, with history",average with satellite + irrigation + weather minus average with satellite,-0.8512340709338702,-1.8599117015071194,-0.01076306636258789,yes

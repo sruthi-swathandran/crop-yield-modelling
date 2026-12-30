@@ -149,3 +149,14 @@ A tie or a loss will be reported as one.
   did not change in either revision.
 
 The published version is tagged `prediction-2026-rules` in this repository.
+
+### Since publication
+
+- **30 December 2026, the two archives compared:** passed. Over 742 counties and three
+  dates in summer 2024, 99% of the differences in NDVI were below 0.0009, against the
+  limit of 0.005.
+- **30 December 2026, a fault fixed:** the missing image of 12 August 2024 was restored,
+  as announced above. On 2022 to 2024 this average went from 18.3 to 18.6, boosting
+  with irrigated share stayed at 20.6, the average without irrigated share went from
+  18.5 to 18.8 and the one with weather from 17.6 to 18.0. County history uses no
+  images and stayed at 20.7. The model and the range did not change.

@@ -31,7 +31,7 @@ Errors are root mean squared error in bushels per acre, against a mean yield of
 
    | Error on | County history | Satellite | Average |
    |---|---|---|---|
-   | 2022 to 2024 | 20.7 | 21.2 | **18.5** |
+   | 2022 to 2024 | 20.7 | 21.4 | **18.8** |
    | Each year held out, 2008 to 2021 | 25.1 | **18.7** | 19.6 |
    | 2012 alone | 59.6 | **28.1** | 40.6 |
 
@@ -39,20 +39,29 @@ Errors are root mean squared error in bushels per acre, against a mean yield of
    model is what remains.
 3. **The prediction intervals were overconfident too.** A nominal 80% interval
    covered 56% of counties in an unseen year and state. The best calibration tried
-   raised that to 74.6%, and to about 72% on 2022 to 2024.
+   raised that to 74.6%, and to about 70% on 2022 to 2024.
    [Details](METHODS.md#how-honest-are-the-prediction-intervals)
 4. **Irrigation was a missing input.** In the 2012 drought, non-irrigated corn in
    Nebraska lost 62% of its yield and irrigated corn lost none. Adding each
    county's irrigated share cut the error for an unseen year and state from 21.6
-   to 18.9. On 2022 to 2024 the gain was smaller and came only from South
+   to 18.9. On 2022 to 2024 the gain was smaller and came mostly from South
    Dakota. [Details](METHODS.md#telling-the-model-about-irrigation)
-5. **Finer imagery did not help.** On Iowa counties from 2017 to 2023, 20 m
-   Sentinel-2 and 250 m MODIS were within 1 bushel with seasons held out. The
-   exception was 2024, a record crop, where Sentinel-2 did better.
+5. **Finer imagery did not help.** On Iowa counties from 2017 to 2024, 20 m
+   Sentinel-2 and 250 m MODIS could not be told apart with seasons held out, and MODIS
+   was slightly better when training included the same season.
    [Details](METHODS.md#sentinel-2-against-modis)
 
 Several results went against what I expected. Where a prediction was written
 down before a test ran, METHODS.md reports it beside the result, right or wrong.
+
+## A prediction on record
+
+County corn yields for 2026 will be predicted here before USDA publishes them, which
+it does between late February and mid-May 2027. [The rules](PREDICTION_2026.md) were
+fixed on 30 December 2026, before the model had been run on 2025 or 2026. Independent
+copies from that day:
+[the rules](https://web.archive.org/web/20261230051354/https://raw.githubusercontent.com/sruthi-swathandran/crop-yield-modelling/prediction-2026-rules/PREDICTION_2026.md),
+[the code version](https://web.archive.org/web/20261230051751/https://github.com/sruthi-swathandran/crop-yield-modelling/commit/95e38ab454d83861e6d9492576810f5ab901cd7b).
 
 ## How it works
 
