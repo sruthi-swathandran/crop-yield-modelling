@@ -206,7 +206,14 @@ def main() -> None:
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--recent", action="store_true")
-    if ap.parse_args().recent:
+    ap.add_argument("--new", action="store_true",
+                    help="2025 and 2026, for the prediction in PREDICTION_2026.md")
+    args = ap.parse_args()
+    if args.new:
+        RAW = ROOT / "data" / "power" / "raw_new"
+        OUT = ROOT / "data" / "weather_composites_new.parquet"
+        START, END = "20250101", "20261115"
+    if args.recent:
         RAW = ROOT / "data" / "power" / "raw_recent"
         OUT = ROOT / "data" / "weather_composites_recent.parquet"
         START, END = "20220101", "20241231"
