@@ -1,0 +1,8 @@
+{
+  "file": "corn_2026.csv",
+  "sha256": "b97e883b2ab6c70835a537d3b2ce3d23fc7faf75528039c86acfd4ee32e395bb",
+  "counties": 722,
+  "code_version": "1e72e57f5dda131fe2861d95943c71c788ea28dd",
+  "rules": "PREDICTION_2026.md at tag prediction-2026-rules",
+  "made_at_utc": "2026-12-30T10:23:40+00:00"
+}
